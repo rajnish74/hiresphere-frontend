@@ -1,0 +1,400 @@
+import { lazy, Suspense, type ComponentType } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { Toaster } from "sonner";
+import { AuthProvider } from "./context/AuthContext";
+import { ScrollToTop } from "./components/common/ScrollToTop";
+import { PageLoader } from "./components/common/states";
+import { ProtectedRoute } from "./components/routing/ProtectedRoute";
+import { useRealtimeSync } from "@/hooks/useRealtimeSync";
+
+// Layouts stay eager: they are the shell every portal page renders inside.
+import { CandidateLayout } from "./components/layout/CandidateLayout";
+import { FocusLayout } from "./components/layout/FocusLayout";
+import { PublicLayout } from "./components/layout/PublicLayout";
+import { RecruiterLayout } from "./components/layout/RecruiterLayout";
+import { AdminLayout } from "./components/layout/AdminLayout";
+import { OAuthCallbackPage } from "./features/auth/pages/OAuthCallbackPage";
+import { MaintenanceBanner } from "./components/common/MaintenanceBanner";
+import { AcceptTeamInvitePage } from "@/features/recruiter/pages/AcceptTeamInvitePage";
+
+/**
+ * Route-level code splitting. Every page is its own chunk, so a candidate
+ * never downloads the recruiter kanban board and vice versa.
+ * Pages use named exports, so we adapt them to React.lazy's default-export shape.
+ */
+function page<T extends Record<string, ComponentType>>(
+  loader: () => Promise<T>,
+  name: keyof T,
+) {
+  return lazy(async () => ({ default: (await loader())[name] }));
+}
+
+// Public / marketing
+const LandingPage = page(
+  () => import("./features/landing/pages/LandingPage"),
+  "LandingPage",
+);
+const WhyHireSpherePage = page(
+  () => import("./features/landing/pages/WhyHireSpherePage"),
+  "WhyHireSpherePage",
+);
+const AboutUsPage = page(
+  () => import("./features/landing/pages/AboutUsPage"),
+  "AboutUsPage",
+);
+
+// Auth
+const LoginPage = page(
+  () => import("./features/auth/pages/LoginPage"),
+  "LoginPage",
+);
+const RegisterPage = page(
+  () => import("./features/auth/pages/RegisterPage"),
+  "RegisterPage",
+);
+const VerifyEmailPage = page(
+  () => import("./features/auth/pages/VerifyEmailPage"),
+  "VerifyEmailPage",
+);
+
+const ForgotPasswordPage = page(
+  () => import("./features/auth/pages/ForgotPasswordPage"),
+  "ForgotPasswordPage",
+);
+const ResetPasswordPage = page(
+  () => import("./features/auth/pages/ResetPasswordPage"),
+  "ResetPasswordPage",
+);
+
+// Jobs & companies (public)
+const JobListingPage = page(
+  () => import("./features/jobs/JobListingPage"),
+  "JobListingPage",
+);
+const JobDetailPage = page(
+  () => import("./features/jobs/JobDetailPage"),
+  "JobDetailPage",
+);
+const CompaniesPage = page(
+  () => import("./features/company/CompaniesPage"),
+  "CompaniesPage",
+);
+const CompanyDetailPage = page(
+  () => import("./features/company/CompanyDetailPage"),
+  "CompanyDetailPage",
+);
+
+// Candidate portal
+const DashboardPage = page(
+  () => import("./features/candidate/DashboardPage"),
+  "DashboardPage",
+);
+const ApplyJobPage = page(
+  () => import("./features/jobs/ApplyJobPage"),
+  "ApplyJobPage",
+);
+const MyApplicationsPage = page(
+  () => import("./features/candidate/MyApplicationsPage"),
+  "MyApplicationsPage",
+);
+const SavedJobsPage = page(
+  () => import("./features/candidate/SavedJobsPage"),
+  "SavedJobsPage",
+);
+const CandidateProfilePage = page(
+  () => import("./features/candidate/CandidateProfilePage"),
+  "CandidateProfilePage",
+);
+const SettingsPage = page(
+  () => import("./features/settings/SettingsPage"),
+  "SettingsPage",
+);
+const ResumeBuilderPage = page(
+  () => import("./features/resume-builder/ResumeBuilderPage"),
+  "ResumeBuilderPage",
+);
+const MockInterviewPage = page(
+  () => import("./features/mock-interview/MockInterviewPage"),
+  "MockInterviewPage",
+);
+const SkillAssessmentsPage = page(
+  () => import("./features/assessments/SkillAssessmentsPage"),
+  "SkillAssessmentsPage",
+);
+
+// Interview room
+const InterviewRoomPage = page(
+  () => import("./features/interview-room/InterviewRoomPage"),
+  "InterviewRoomPage",
+);
+
+// Recruiter portal
+const RecruiterDashboardPage = page(
+  () => import("./features/recruiter/pages/RecruiterDashboardPage"),
+  "RecruiterDashboardPage",
+);
+const ManageJobsPage = page(
+  () => import("./features/recruiter/pages/ManageJobsPage"),
+  "ManageJobsPage",
+);
+const PostJobPage = page(
+  () => import("./features/recruiter/pages/PostJobPage"),
+  "PostJobPage",
+);
+const CandidatePipelinePage = page(
+  () => import("./features/recruiter/pages/CandidatePipelinePage"),
+  "CandidatePipelinePage",
+);
+const RecruiterCompanyPage = page(
+  () => import("./features/recruiter/pages/RecruiterCompanyPage"),
+  "RecruiterCompanyPage",
+);
+const AllCandidatesPage = page(
+  () => import("./features/recruiter/pages/AllCandidatesPage"),
+  "AllCandidatesPage",
+);
+const RecruiterInterviewsPage = page(
+  () => import("./features/recruiter/pages/RecruiterInterviewsPage"),
+  "RecruiterInterviewsPage",
+);
+const RecruiterAnalyticsPage = page(
+  () => import("./features/recruiter/pages/RecruiterAnalyticsPage"),
+  "RecruiterAnalyticsPage",
+);
+
+// Admin console
+const AdminDashboardPage = page(
+  () => import("./features/admin/pages/AdminDashboardPage"),
+  "AdminDashboardPage",
+);
+const AdminCompaniesPage = page(
+  () => import("./features/admin/pages/AdminCompaniesPage"),
+  "AdminCompaniesPage",
+);
+const AdminJobReportsPage = page(
+  () => import("./features/admin/pages/AdminJobReportsPage"),
+  "AdminJobReportsPage",
+);
+const AdminUsersPage = page(
+  () => import("./features/admin/pages/AdminUsersPage"),
+  "AdminUsersPage",
+);
+const AdminJobsPage = page(
+  () => import("./features/admin/pages/AdminJobsPage"),
+  "AdminJobsPage",
+);
+const AdminApplicationsPage = page(
+  () => import("./features/admin/pages/AdminApplicationsPage"),
+  "AdminApplicationsPage",
+);
+const AdminAiPage = page(
+  () => import("./features/admin/pages/AdminAiPage"),
+  "AdminAiPage",
+);
+const AdminAuditLogsPage = page(
+  () => import("./features/admin/pages/AdminAuditLogsPage"),
+  "AdminAuditLogsPage",
+);
+const AdminEmailLogsPage = page(
+  () => import("./features/admin/pages/AdminEmailLogsPage"),
+  "AdminEmailLogsPage",
+);
+
+// Misc
+const NotFoundPage = page(() => import("./pages/NotFoundPage"), "NotFoundPage");
+const RecruiterApplicationRedirect = page(
+  () => import("./pages/RecruiterApplicationRedirect"),
+  "RecruiterApplicationRedirect",
+);
+const RecruiterJobRedirect = page(
+  () => import("./pages/RecruiterApplicationRedirect"),
+  "RecruiterJobRedirect",
+);
+const CandidateApplicationRedirect = page(
+  () => import("./pages/RecruiterApplicationRedirect"),
+  "CandidateApplicationRedirect",
+);
+
+function RealtimeSyncBridge() {
+  useRealtimeSync();
+  return null;
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <ScrollToTop />
+        <RealtimeSyncBridge />
+        <MaintenanceBanner />
+        <Toaster
+          position="bottom-right"
+          richColors
+          closeButton
+          visibleToasts={1}
+          duration={2500}
+        />
+
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
+            {/* Marketing */}
+            <Route path="/" element={<LandingPage />} />
+
+            {/* Auth */}
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
+            <Route
+              path="/oauth/callback/:provider"
+              element={<OAuthCallbackPage />}
+            />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+            {/* Public jobs, companies and platform pages */}
+            <Route element={<PublicLayout />}>
+              <Route path="/jobs" element={<JobListingPage />} />
+              <Route path="/jobs/:id" element={<JobDetailPage />} />
+              <Route path="/companies" element={<CompaniesPage />} />
+              <Route path="/companies/:id" element={<CompanyDetailPage />} />
+              <Route path="/why-hiresphere" element={<WhyHireSpherePage />} />
+              <Route path="/about" element={<AboutUsPage />} />
+            </Route>
+
+            {/* Shared Interview Room: Recruiter & Candidate */}
+            <Route
+              element={<ProtectedRoute roles={["RECRUITER", "CANDIDATE"]} />}
+            >
+              <Route
+                path="/interview-room/:interviewId"
+                element={<InterviewRoomPage />}
+              />
+            </Route>
+
+            {/* Candidate portal */}
+            <Route element={<ProtectedRoute roles={["CANDIDATE"]} />}>
+              <Route element={<CandidateLayout />}>
+                <Route path="/dashboard" element={<DashboardPage />} />
+                {/* <Route path="/jobs/:id/apply" element={<ApplyJobPage />} /> */}
+                <Route path="/applications" element={<MyApplicationsPage />} />
+
+                {/* Target of the link in status-change emails */}
+                <Route
+                  path="/applications/:id"
+                  element={<CandidateApplicationRedirect />}
+                />
+
+                <Route path="/saved-jobs" element={<SavedJobsPage />} />
+                <Route path="/profile" element={<CandidateProfilePage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/resume-builder" element={<ResumeBuilderPage />} />
+                <Route path="/mock-interview" element={<MockInterviewPage />} />
+                <Route path="/assessments" element={<SkillAssessmentsPage />} />
+              </Route>
+            </Route>
+
+            {/* Applying to a job: focus layout (no navigation to wander off to) */}
+            <Route element={<ProtectedRoute roles={["CANDIDATE"]} />}>
+              <Route element={<FocusLayout />}>
+                <Route path="/jobs/:id/apply" element={<ApplyJobPage />} />
+              </Route>
+            </Route>
+
+            {/* Recruiter / admin portal */}
+            <Route element={<ProtectedRoute roles={["RECRUITER", "ADMIN"]} />}>
+              <Route element={<RecruiterLayout />}>
+                <Route
+                  path="/recruiter"
+                  element={<Navigate to="/recruiter/dashboard" replace />}
+                />
+                <Route
+                  path="/recruiter/dashboard"
+                  element={<RecruiterDashboardPage />}
+                />
+                <Route path="/recruiter/jobs" element={<ManageJobsPage />} />
+                <Route path="/recruiter/jobs/new" element={<PostJobPage />} />
+                <Route
+                  path="/recruiter/jobs/:id"
+                  element={<RecruiterJobRedirect />}
+                />
+                <Route
+                  path="/recruiter/jobs/:id/edit"
+                  element={<PostJobPage />}
+                />
+                <Route
+                  path="/recruiter/jobs/:id/pipeline"
+                  element={<CandidatePipelinePage />}
+                />
+                <Route
+                  path="/recruiter/applications/:id"
+                  element={<RecruiterApplicationRedirect />}
+                />
+                <Route
+                  path="/recruiter/candidates"
+                  element={<AllCandidatesPage />}
+                />
+                <Route
+                  path="/recruiter/interviews"
+                  element={<RecruiterInterviewsPage />}
+                />
+                <Route
+                  path="/recruiter/analytics"
+                  element={<RecruiterAnalyticsPage />}
+                />
+                <Route
+                  path="/recruiter/company"
+                  element={<RecruiterCompanyPage />}
+                />
+                <Route
+                  path="/recruiter/accept-invite"
+                  element={<AcceptTeamInvitePage />}
+                />
+                <Route path="/recruiter/settings" element={<SettingsPage />} />
+              </Route>
+            </Route>
+
+            {/* Admin console */}
+            <Route element={<ProtectedRoute roles={["ADMIN"]} />}>
+              <Route element={<AdminLayout />}>
+                <Route
+                  path="/admin"
+                  element={<Navigate to="/admin/dashboard" replace />}
+                />
+                <Route
+                  path="/admin/dashboard"
+                  element={<AdminDashboardPage />}
+                />
+                <Route
+                  path="/admin/companies"
+                  element={<AdminCompaniesPage />}
+                />
+                <Route
+                  path="/admin/reports"
+                  element={<AdminJobReportsPage />}
+                />
+                <Route path="/admin/users" element={<AdminUsersPage />} />
+                <Route path="/admin/jobs" element={<AdminJobsPage />} />
+                <Route
+                  path="/admin/applications"
+                  element={<AdminApplicationsPage />}
+                />
+                <Route path="/admin/ai" element={<AdminAiPage />} />
+                <Route
+                  path="/admin/audit-logs"
+                  element={<AdminAuditLogsPage />}
+                />
+                <Route
+                  path="/admin/email-logs"
+                  element={<AdminEmailLogsPage />}
+                />
+                <Route path="/admin/settings" element={<SettingsPage />} />
+              </Route>
+            </Route>
+
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}

@@ -1,0 +1,24 @@
+<svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="orbit-cyan" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="50%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="orbit-purple" x1="44" y1="0" x2="0" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9333EA"/>
+      <stop offset="50%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+    <radialGradient id="core-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="60%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="22" cy="22" rx="19" ry="9" transform="rotate(-30 22 22)" stroke="url(#orbit-cyan)" stroke-width="3.2" stroke-linecap="round"/>
+  <ellipse cx="22" cy="22" rx="19" ry="9" transform="rotate(45 22 22)" stroke="url(#orbit-purple)" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="90 15"/>
+  <ellipse cx="22" cy="22" rx="8" ry="19" stroke="url(#orbit-cyan)" stroke-width="2.5" opacity="0.5"/>
+  <circle cx="22" cy="22" r="5" fill="url(#core-glow)"/>
+  <circle cx="20.5" cy="20.5" r="1.5" fill="#ffffff"/>
+</svg>
