@@ -63,7 +63,7 @@ export const MockInterviewPage: React.FC = () => {
       const session = await mockInterviewService.start(payload);
       setActiveSession(session);
       setView("room");
-      refreshHistory();
+      void refreshHistory();
     } catch (err) {
       toast.error(getErrorMessage(err, "Could not start mock interview."));
     } finally {
@@ -81,7 +81,7 @@ export const MockInterviewPage: React.FC = () => {
         answer,
       );
       setActiveSession(updated);
-      refreshHistory();
+      void refreshHistory();
     } catch (err) {
       toast.error(getErrorMessage(err, "Could not evaluate answer."));
     } finally {
@@ -129,7 +129,7 @@ export const MockInterviewPage: React.FC = () => {
       {view === "scorecard" && activeSession && (
         <MockInterviewScorecard
           session={activeSession}
-          recordedUrl={media.recordedUrl}
+          recordedClips={media.recordedClips}
           onNewSession={() => {
             setActiveSession(null);
             setView("setup");
