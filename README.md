@@ -41,6 +41,28 @@ This repository houses the single-page web application for **HireSphere**, built
 - **Stateless OAuth2 Callback Guard:** `OAuthCallbackPage` uses a `useRef` idempotency lock so React 19 StrictMode double-mounts never consume one-time Google/GitHub authorization codes twice.
 - **Strict TypeScript Build:** Enforces `verbatimModuleSyntax`, `noUnusedLocals`, and `noUnusedParameters` (`tsc -b && vite build`).
 
+```mermaid
+flowchart LR
+    subgraph Browser["React 19 SPA (Vite + TypeScript)"]
+        UI["Feature Portals (Candidate · Recruiter · Admin)"]
+        TQ["TanStack Query v5 Cache"]
+        SSE["useRealtimeSync (SSE Listener)"]
+        RTC["WebRTC P2P + JS Web Worker Sandbox"]
+        AX["Axios apiClient (JWT + Refresh Rotation)"]
+    end
+
+    subgraph Server["HireSphere Spring Boot API (:8082)"]
+        REST["REST Endpoints (/api/v1/**)"]
+        HUB["SSE Notification & Signaling Hub"]
+    end
+
+    UI --> TQ --> AX -->|"Bearer JWT"| REST
+    HUB -->|"Real-Time Events"| SSE
+    SSE -->|"Invalidate Queries + Event Bridge"| TQ
+    UI <--> RTC
+    RTC <-->|"SDP / ICE / Code Sync"| HUB
+```
+
 ---
 
 ## Project Structure
