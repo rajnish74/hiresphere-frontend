@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
 import {
   Download,
   ExternalLink,
@@ -8,6 +7,7 @@ import {
   XCircle,
   Loader2,
   Video,
+  Copy,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
@@ -36,6 +36,10 @@ const STATUS_BADGE: Record<
     label: "Confirmed",
     className: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
   },
+  COMPLETED: {
+    label: "Completed",
+    className: "bg-indigo-50 text-indigo-700 border-indigo-200/80",
+  },
   CANCELLED: {
     label: "Cancelled",
     className: "bg-rose-50 text-rose-700 border-rose-200/80",
@@ -50,12 +54,26 @@ export const RecruiterInterviewCard: React.FC<Props> = ({
   const [downloading, setDownloading] = useState(false);
   const badge = STATUS_BADGE[interview.status];
   const isCancelled = interview.status === "CANCELLED";
+  const isCompleted = interview.status === "COMPLETED";
   const confirmedSlot = interview.slots.find((s) => s.selected);
   const isExpired = Boolean(
     interview.status === "CONFIRMED" &&
     confirmedSlot &&
     isInterviewExpired(confirmedSlot.endsAt),
   );
+
+  const roomHref =
+    interview.meetingLink ||
+    `${window.location.origin}/interview-room/${interview.id}`;
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(roomHref);
+      toast.success("Meeting link copied!");
+    } catch {
+      toast.error("Could not copy link");
+    }
+  };
 
   const handleDownloadIcs = async () => {
     setDownloading(true);
@@ -87,16 +105,19 @@ export const RecruiterInterviewCard: React.FC<Props> = ({
           >
             {interview.roundTitle}
           </h5>
-          {!isCancelled && !isExpired && interview.meetingLink && (
-            <a
-              href={interview.meetingLink}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-primary-600 hover:underline"
-            >
-              External meeting link <ExternalLink className="w-3 h-3" />
-            </a>
-          )}
+          {!isCancelled &&
+            !isCompleted &&
+            !isExpired &&
+            interview.meetingLink && (
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-primary-600 hover:underline cursor-pointer"
+              >
+                <Copy className="w-3 h-3" />
+                Copy shareable meeting link
+              </button>
+            )}
         </div>
         <span
           className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
@@ -138,7 +159,7 @@ export const RecruiterInterviewCard: React.FC<Props> = ({
 
               {isActiveConfirmed && (
                 <span className="text-[10px] font-bold uppercase text-emerald-700">
-                  {isExpired ? "Completed" : "Confirmed"}
+                  {isCompleted || isExpired ? "Completed" : "Confirmed"}
                 </span>
               )}
               {isCancelledSelected && (
@@ -157,18 +178,21 @@ export const RecruiterInterviewCard: React.FC<Props> = ({
         </p>
       )}
 
-      {!isCancelled && (
+      {!isCancelled && !isCompleted && (
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <div className="flex items-center gap-2 flex-wrap">
             {interview.status === "CONFIRMED" && !isExpired && (
               <>
-                <Link
-                  to={`/interview-room/${interview.id}`}
+                <a
+                  href={roomHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-primary-600 text-xs font-semibold text-white hover:bg-primary-700 transition-colors"
                 >
                   <Video className="w-3.5 h-3.5" />
                   Join Live Room
-                </Link>
+                  <ExternalLink className="w-3 h-3 opacity-80" />
+                </a>
 
                 <Button
                   size="sm"

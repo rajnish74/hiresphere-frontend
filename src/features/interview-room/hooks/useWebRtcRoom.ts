@@ -25,6 +25,7 @@ export function useWebRtcRoom(interviewId: number) {
 
   const [room, setRoom] = useState<RoomTicketDTO | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [roomEnded, setRoomEnded] = useState(false);
   const [peerOnline, setPeerOnline] = useState(false);
   const [connectionState, setConnectionState] = useState<string>("connecting");
   const [micOn, setMicOn] = useState(true);
@@ -196,6 +197,13 @@ export function useWebRtcRoom(interviewId: number) {
           if (remoteVideoRef.current) remoteVideoRef.current.srcObject = null;
           toast.info("The other participant left the interview room.");
         });
+
+        es.addEventListener("room_ended", () => {
+          setRoomEnded(true);
+          setPeerOnline(false);
+          cleanup();
+          toast.success("Interview session has been marked as completed.");
+        });
       } catch (err) {
         if (!cancelled) {
           setError(getErrorMessage(err, "Could not join interview room."));
@@ -224,20 +232,25 @@ export function useWebRtcRoom(interviewId: number) {
     setCamOn((v) => !v);
   };
 
+  const restoreCameraAfterScreenShare = useCallback(async () => {
+    screenStreamRef.current?.getTracks().forEach((t) => t.stop());
+    screenStreamRef.current = null;
+    const pc = pcRef.current;
+    const camTrack = localStreamRef.current?.getVideoTracks()[0];
+    if (pc && camTrack) {
+      const sender = pc.getSenders().find((s) => s.track?.kind === "video");
+      await sender?.replaceTrack(camTrack);
+    }
+    if (localVideoRef.current && localStreamRef.current) {
+      localVideoRef.current.srcObject = localStreamRef.current;
+    }
+    setSharingScreen(false);
+  }, []);
+
   const toggleScreenShare = async () => {
     const pc = pcRef.current;
     if (sharingScreen) {
-      screenStreamRef.current?.getTracks().forEach((t) => t.stop());
-      screenStreamRef.current = null;
-      const camTrack = localStreamRef.current?.getVideoTracks()[0];
-      if (pc && camTrack) {
-        const sender = pc.getSenders().find((s) => s.track?.kind === "video");
-        await sender?.replaceTrack(camTrack);
-      }
-      if (localVideoRef.current && localStreamRef.current) {
-        localVideoRef.current.srcObject = localStreamRef.current;
-      }
-      setSharingScreen(false);
+      await restoreCameraAfterScreenShare();
       return;
     }
 
@@ -255,7 +268,7 @@ export function useWebRtcRoom(interviewId: number) {
         localVideoRef.current.srcObject = display;
       }
       screenTrack.onended = () => {
-        setSharingScreen(false);
+        restoreCameraAfterScreenShare();
       };
       setSharingScreen(true);
     } catch {
@@ -271,6 +284,7 @@ export function useWebRtcRoom(interviewId: number) {
   return {
     room,
     error,
+    roomEnded,
     peerOnline,
     connectionState,
     localVideoRef,

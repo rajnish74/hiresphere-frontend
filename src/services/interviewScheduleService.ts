@@ -28,6 +28,13 @@ export const interviewScheduleService = {
     return res.data.data;
   },
 
+  async completeByRecruiter(interviewId: number): Promise<InterviewDTO> {
+    const res = await apiClient.post<ApiEnvelope<InterviewDTO>>(
+      `/recruiter/interviews/${interviewId}/complete`,
+    );
+    return res.data.data;
+  },
+
   async cancelByRecruiter(interviewId: number): Promise<InterviewDTO> {
     const res = await apiClient.post<ApiEnvelope<InterviewDTO>>(
       `/recruiter/interviews/${interviewId}/cancel`,

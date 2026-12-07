@@ -1,14 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import {
-  Briefcase,
-  Code2,
-  FileText,
-  GraduationCap,
-  Loader2,
-  User,
-  Wrench,
-} from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { ProfileSidebarCard } from "./components/profile/ProfileSidebarCard";
 import { PersonalInfoTab } from "./components/profile/PersonalInfoTab";
@@ -17,8 +8,18 @@ import { ResumeTab } from "./components/profile/ResumeTab";
 import { ExperienceTab } from "./components/profile/ExperienceTab";
 import { EducationTab } from "./components/profile/EducationTab";
 import { ProjectsTab } from "./components/profile/ProjectsTab";
-import { CandidateGithubCard } from "./components/CandidateGithubCard";
+
 import { useCandidateProfile } from "./hooks/useCandidateProfile";
+import {
+  User,
+  Briefcase,
+  GraduationCap,
+  Code2,
+  Wrench,
+  FileText,
+  Loader2,
+} from "lucide-react";
+import { CandidateGithubCard } from "./components/CandidateGithubCard";
 
 type TabKey =
   | "personal"
@@ -45,7 +46,27 @@ export const CandidateProfilePage: React.FC = () => {
     tabParam && VALID_TABS.includes(tabParam) ? tabParam : "personal",
   );
 
-  const p = useCandidateProfile();
+  const {
+    isLoading,
+    profile,
+    setProfile,
+    skills,
+    resumeName,
+    setResumeName,
+    experiences,
+    educations,
+    projects,
+    handleSavePersonalInfo,
+    handleAddExperience,
+    handleDeleteExperience,
+    handleAddEducation,
+    handleDeleteEducation,
+    handleAddProject,
+    handleDeleteProject,
+    handleAddSkill,
+    handleAddSkillsBatch,
+    handleRemoveSkill,
+  } = useCandidateProfile();
 
   useEffect(() => {
     if (tabParam && VALID_TABS.includes(tabParam)) {
@@ -66,20 +87,20 @@ export const CandidateProfilePage: React.FC = () => {
     { key: "personal", label: "Personal Info", icon: User },
     {
       key: "experience",
-      label: `Experience (${p.experiences.length})`,
+      label: `Experience (${experiences.length})`,
       icon: Briefcase,
     },
     {
       key: "education",
-      label: `Education (${p.educations.length})`,
+      label: `Education (${educations.length})`,
       icon: GraduationCap,
     },
-    { key: "projects", label: `Projects (${p.projects.length})`, icon: Code2 },
-    { key: "skills", label: `Skills (${p.skills.length})`, icon: Wrench },
+    { key: "projects", label: `Projects (${projects.length})`, icon: Code2 },
+    { key: "skills", label: `Skills (${skills.length})`, icon: Wrench },
     { key: "resume", label: "Resume & Documents", icon: FileText },
   ];
 
-  if (p.isLoading) {
+  if (isLoading) {
     return (
       <div className="p-20 text-center space-y-3">
         <Loader2 className="w-8 h-8 text-primary-600 animate-spin mx-auto" />
@@ -128,54 +149,57 @@ export const CandidateProfilePage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
         <div className="lg:col-span-1">
-          <ProfileSidebarCard {...p.profile} />
+          <ProfileSidebarCard {...profile} />
         </div>
 
         <div className="lg:col-span-3 space-y-6">
           <Card className="p-6 sm:p-8 shadow-xs">
             {activeTab === "personal" && (
               <PersonalInfoTab
-                profile={p.profile}
-                onChange={(fields) => p.setProfile({ ...p.profile, ...fields })}
-                onSave={p.handleSavePersonalInfo}
+                profile={profile}
+                onChange={(fields) => setProfile({ ...profile, ...fields })}
+                onSave={handleSavePersonalInfo}
               />
             )}
             {activeTab === "experience" && (
               <ExperienceTab
-                experiences={p.experiences}
-                onAdd={p.handleAddExperience}
-                onDelete={p.handleDeleteExperience}
+                experiences={experiences}
+                onAdd={handleAddExperience}
+                onDelete={handleDeleteExperience}
               />
             )}
             {activeTab === "education" && (
               <EducationTab
-                educations={p.educations}
-                onAdd={p.handleAddEducation}
-                onDelete={p.handleDeleteEducation}
+                educations={educations}
+                onAdd={handleAddEducation}
+                onDelete={handleDeleteEducation}
               />
             )}
             {activeTab === "projects" && (
               <ProjectsTab
-                projects={p.projects}
-                onAdd={p.handleAddProject}
-                onDelete={p.handleDeleteProject}
+                projects={projects}
+                onAdd={handleAddProject}
+                onDelete={handleDeleteProject}
               />
             )}
             {activeTab === "skills" && (
               <SkillsTab
-                skills={p.skills}
-                onAddSkill={p.handleAddSkill}
-                onRemoveSkill={p.handleRemoveSkill}
+                skills={skills}
+                hasResume={Boolean(resumeName)}
+                onAddSkill={handleAddSkill}
+                onAddSkillsBatch={handleAddSkillsBatch}
+                onRemoveSkill={handleRemoveSkill}
               />
             )}
             {activeTab === "resume" && (
-              <ResumeTab initialResumeName={p.resumeName} />
+              <ResumeTab
+                initialResumeName={resumeName}
+                onResumeChange={setResumeName}
+              />
             )}
           </Card>
 
-          {(activeTab === "personal" || activeTab === "projects") && (
-            <CandidateGithubCard />
-          )}
+          <CandidateGithubCard />
         </div>
       </div>
     </div>

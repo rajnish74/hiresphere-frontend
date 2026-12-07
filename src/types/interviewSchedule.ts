@@ -1,4 +1,8 @@
-export type InterviewStatus = "PROPOSED" | "CONFIRMED" | "CANCELLED";
+export type InterviewStatus =
+  | "PROPOSED"
+  | "CONFIRMED"
+  | "COMPLETED"
+  | "CANCELLED";
 
 export interface InterviewSlotDTO {
   id: number;

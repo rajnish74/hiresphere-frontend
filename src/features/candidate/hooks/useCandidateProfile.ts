@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import { candidateService } from "@/services/candidateService";
 import { useAuth } from "@/context/AuthContext";
-import { getErrorMessage } from "@/lib/errors";
 import type { ExperienceItem } from "../components/profile/ExperienceTab";
 import type { EducationItem } from "../components/profile/EducationTab";
 import type { ProjectItem } from "../components/profile/ProjectsTab";
@@ -49,10 +48,12 @@ export function useCandidateProfile() {
     setIsLoading(true);
     try {
       const res = await candidateService.getProfile();
-      if (res?.data) {
-        const d = res.data;
+      const d = res?.data ?? res;
+      if (d) {
         setProfile((prev) => ({
           ...prev,
+          fullName: user?.fullName || prev.fullName,
+          email: user?.email || prev.email,
           title: d.headline || "",
           location: d.location || "",
           aboutMe: d.summary || "",
@@ -62,21 +63,22 @@ export function useCandidateProfile() {
           visibility: d.visibility || "PUBLIC",
           openToWork: d.openToWork ?? true,
         }));
-        if (d.skills) setSkills(d.skills);
-        if (d.experience) setExperiences(d.experience);
-        if (d.education) setEducations(d.education);
-        if (d.projects) setProjects(d.projects);
-        if (d.resume?.fileName) setResumeName(d.resume.fileName);
+
+        setSkills(Array.isArray(d.skills) ? d.skills : []);
+        setExperiences(Array.isArray(d.experience) ? d.experience : []);
+        setEducations(Array.isArray(d.education) ? d.education : []);
+        setProjects(Array.isArray(d.projects) ? d.projects : []);
+        setResumeName(d.resume?.originalName ?? d.resume?.fileName ?? null);
       }
     } catch {
       // Fallback gracefully
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [user?.email, user?.fullName]);
 
   useEffect(() => {
-    void fetchProfile();
+    fetchProfile();
   }, [fetchProfile]);
 
   const handleSavePersonalInfo = async () => {
@@ -91,6 +93,7 @@ export function useCandidateProfile() {
         visibility: profile.visibility || "PUBLIC",
         openToWork: profile.openToWork ?? true,
       });
+
       try {
         await candidateService.updateUserAccount({
           fullName: profile.fullName,
@@ -98,11 +101,12 @@ export function useCandidateProfile() {
         });
         await refreshUser();
       } catch {
-        // Silent account sync fallback
+        // Silent
       }
+
       toast.success("Personal Details Updated!");
     } catch {
-      toast.error("Could not save profile changes");
+      toast.error("Failed to update profile");
     }
   };
 
@@ -111,8 +115,8 @@ export function useCandidateProfile() {
       await candidateService.addExperience(item);
       toast.success("Experience Added to Profile!");
       await fetchProfile();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Failed to add experience"));
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || "Failed to add experience");
     }
   };
 
@@ -131,8 +135,8 @@ export function useCandidateProfile() {
       await candidateService.addEducation(item);
       toast.success("Education Added to Profile!");
       await fetchProfile();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Failed to add education"));
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || "Failed to add education");
     }
   };
 
@@ -151,8 +155,8 @@ export function useCandidateProfile() {
       await candidateService.addProject(item);
       toast.success("Project Added to Portfolio!");
       await fetchProfile();
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Failed to add project"));
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || "Failed to add project");
     }
   };
 
@@ -167,19 +171,30 @@ export function useCandidateProfile() {
   };
 
   const handleAddSkill = async (newSkill: string) => {
-    const normalized = newSkill.trim();
-    if (
-      !normalized ||
-      skills.some((s) => s.toLowerCase() === normalized.toLowerCase())
-    )
-      return;
-    const updated = [...skills, normalized];
+    if (skills.some((s) => s.toLowerCase() === newSkill.toLowerCase())) return;
+    const updated = [...skills, newSkill];
     setSkills(updated);
     try {
       await candidateService.updateSkills(updated);
-      toast.success("Skill Added", { description: normalized });
+      toast.success("Skill Added", { description: newSkill });
     } catch {
-      // Fallback
+      setSkills(skills);
+      toast.error("Failed to save skill");
+    }
+  };
+
+  const handleAddSkillsBatch = async (newSkills: string[]) => {
+    const existingKeys = new Set(skills.map((s) => s.toLowerCase()));
+    const toAdd = newSkills.filter((s) => !existingKeys.has(s.toLowerCase()));
+    if (toAdd.length === 0) return;
+
+    const merged = [...skills, ...toAdd];
+    setSkills(merged);
+    try {
+      await candidateService.updateSkills(merged);
+    } catch {
+      setSkills(skills);
+      toast.error("Failed to save extracted skills");
     }
   };
 
@@ -190,7 +205,8 @@ export function useCandidateProfile() {
       await candidateService.updateSkills(updated);
       toast.info("Skill Removed");
     } catch {
-      // Fallback
+      setSkills(skills);
+      toast.error("Failed to remove skill");
     }
   };
 
@@ -200,9 +216,11 @@ export function useCandidateProfile() {
     setProfile,
     skills,
     resumeName,
+    setResumeName,
     experiences,
     educations,
     projects,
+    fetchProfile,
     handleSavePersonalInfo,
     handleAddExperience,
     handleDeleteExperience,
@@ -211,6 +229,7 @@ export function useCandidateProfile() {
     handleAddProject,
     handleDeleteProject,
     handleAddSkill,
+    handleAddSkillsBatch,
     handleRemoveSkill,
   };
 }

@@ -20,6 +20,7 @@ const TABS: Array<{ key: FilterTab; label: string }> = [
   { key: "ALL", label: "All" },
   { key: "CONFIRMED", label: "Confirmed" },
   { key: "PROPOSED", label: "Awaiting Candidate" },
+  { key: "COMPLETED", label: "Completed" },
   { key: "CANCELLED", label: "Cancelled" },
 ];
 

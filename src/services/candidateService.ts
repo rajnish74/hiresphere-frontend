@@ -1,13 +1,29 @@
 import { apiClient } from "./apiClient";
 
+export interface SuggestedResumeSkill {
+  name: string;
+  onProfile: boolean;
+}
+
+export interface ResumeSkillSuggestionsResponse {
+  resumeName: string;
+  skills: SuggestedResumeSkill[];
+  source: string;
+  degraded: boolean;
+  degradedReason?: string | null;
+  cached: boolean;
+  partial: boolean;
+  pagesRead: number;
+  totalPages: number;
+  contactDetailsRemoved: number;
+}
+
 export const candidateService = {
-  // GET /api/v1/candidates/me/dashboard
   getDashboard: async () => {
     const res = await apiClient.get("/candidates/me/dashboard");
     return res.data;
   },
 
-  // GET /api/v1/candidates/me/applications
   getMyApplications: async (
     status?: string,
     q?: string,
@@ -20,19 +36,16 @@ export const candidateService = {
     return res.data;
   },
 
-  // GET /api/v1/candidates/me/applications/counts
   getApplicationCounts: async () => {
     const res = await apiClient.get("/candidates/me/applications/counts");
     return res.data;
   },
 
-  // GET /api/v1/candidates/me/applications/{id}
   getApplicationDetail: async (id: number) => {
     const res = await apiClient.get(`/candidates/me/applications/${id}`);
     return res.data;
   },
 
-  // POST /api/v1/candidates/me/applications/{id}/withdraw
   withdrawApplication: async (id: number) => {
     const res = await apiClient.post(
       `/candidates/me/applications/${id}/withdraw`,
@@ -40,43 +53,36 @@ export const candidateService = {
     return res.data;
   },
 
-  // GET /api/v1/candidates/me/apply-prefill
   getApplyPrefill: async () => {
     const res = await apiClient.get("/candidates/me/apply-prefill");
     return res.data;
   },
 
-  // POST /api/v1/jobs/{jobId}/applications
   applyToJob: async (jobId: number | string, data: any) => {
     const res = await apiClient.post(`/jobs/${jobId}/applications`, data);
     return res.data;
   },
 
-  // GET /api/v1/candidates/me
   getProfile: async () => {
     const res = await apiClient.get("/candidates/me");
     return res.data;
   },
 
-  // PUT /api/v1/candidates/me
   updateProfile: async (data: any) => {
     const res = await apiClient.put("/candidates/me", data);
     return res.data;
   },
 
-  // PUT /api/v1/users/me (Updates fullName & phone in user table)
   updateUserAccount: async (data: { fullName: string; phone?: string }) => {
     const res = await apiClient.put("/users/me", data);
     return res.data;
   },
 
-  // GET /api/v1/users/me/notification-preferences
   getNotificationPreferences: async () => {
     const res = await apiClient.get("/users/me/notification-preferences");
     return res.data;
   },
 
-  // PUT /api/v1/users/me/notification-preferences
   updateNotificationPreferences: async (
     categories: Record<string, boolean>,
   ) => {
@@ -86,13 +92,19 @@ export const candidateService = {
     return res.data;
   },
 
-  // PUT /api/v1/candidates/me/skills
   updateSkills: async (skills: string[]) => {
     const res = await apiClient.put("/candidates/me/skills", { skills });
     return res.data;
   },
 
-  // POST /api/v1/candidates/me/resume (Multipart PDF)
+  // POST /api/v1/candidates/me/ai/resume-skills (requires consent: true)
+  extractResumeSkills: async (): Promise<ResumeSkillSuggestionsResponse> => {
+    const res = await apiClient.post("/candidates/me/ai/resume-skills", {
+      consent: true,
+    });
+    return res.data?.data ?? res.data;
+  },
+
   uploadResume: async (file: File) => {
     const formData = new FormData();
     formData.append("file", file);
@@ -102,7 +114,6 @@ export const candidateService = {
     return res.data;
   },
 
-  // GET /api/v1/candidates/me/resume (Actual PDF Binary Resource as Blob)
   downloadResumeBlob: async (): Promise<Blob> => {
     const res = await apiClient.get("/candidates/me/resume", {
       responseType: "blob",
@@ -110,13 +121,11 @@ export const candidateService = {
     return res.data;
   },
 
-  // DELETE /api/v1/candidates/me/resume
   deleteResume: async () => {
     const res = await apiClient.delete("/candidates/me/resume");
     return res.data;
   },
 
-  // ----- Experience -----
   addExperience: async (data: {
     company: string;
     title: string;
@@ -134,7 +143,6 @@ export const candidateService = {
     return res.data;
   },
 
-  // ----- Education -----
   addEducation: async (data: {
     institution: string;
     degree: string;
@@ -152,7 +160,6 @@ export const candidateService = {
     return res.data;
   },
 
-  // ----- Projects -----
   addProject: async (data: {
     title: string;
     description?: string;
@@ -169,18 +176,16 @@ export const candidateService = {
     return res.data;
   },
 
-  // GET /api/v1/candidates/me/job-flags?jobIds=101,102
   getJobFlags: async (jobIds: (number | string)[]) => {
     if (!jobIds || jobIds.length === 0) return { data: {} };
     const res = await apiClient.get("/candidates/me/job-flags", {
       params: { jobIds: jobIds.join(",") },
     });
-    return res.data; // Record<number, { saved: boolean; applicationStatus: string | null; matchPercent: number | null }>
+    return res.data;
   },
 
-  // GET /api/v1/candidates/me/profile-views
   getProfileViews: async () => {
     const res = await apiClient.get("/candidates/me/profile-views");
-    return res.data; // ApiResponse<{ days: number; companiesCount: number; viewers: Array<{ companyId: number; companyName: string; lastViewedOn: string }> }>
+    return res.data;
   },
 };
