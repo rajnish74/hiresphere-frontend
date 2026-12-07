@@ -13,7 +13,7 @@ const RTC_CONFIG: RTCConfiguration = {
   ],
 };
 
-export function useWebRtcRoom(interviewId: number) {
+export function useWebRtcRoom(roomKey: string) {
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
   const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -47,7 +47,7 @@ export function useWebRtcRoom(interviewId: number) {
   }, []);
 
   useEffect(() => {
-    if (!interviewId || Number.isNaN(interviewId)) return;
+    if (!roomKey) return;
     let cancelled = false;
 
     const createPeer = (ticketInfo: RoomTicketDTO) => {
@@ -70,7 +70,7 @@ export function useWebRtcRoom(interviewId: number) {
       pc.onicecandidate = (e) => {
         if (e.candidate) {
           interviewRoomService
-            .sendSignal(interviewId, "ice", JSON.stringify(e.candidate))
+            .sendSignal(roomKey, "ice", JSON.stringify(e.candidate))
             .catch(() => {});
         }
       };
@@ -84,7 +84,7 @@ export function useWebRtcRoom(interviewId: number) {
 
     const init = async () => {
       try {
-        const ticketInfo = await interviewRoomService.issueTicket(interviewId);
+        const ticketInfo = await interviewRoomService.issueTicket(roomKey);
         if (cancelled) return;
         setRoom(ticketInfo);
 
@@ -108,7 +108,7 @@ export function useWebRtcRoom(interviewId: number) {
         }
 
         const es = new EventSource(
-          interviewRoomService.eventsUrl(interviewId, ticketInfo.ticket),
+          interviewRoomService.eventsUrl(roomKey, ticketInfo.ticket),
         );
         sseRef.current = es;
 
@@ -120,7 +120,7 @@ export function useWebRtcRoom(interviewId: number) {
               const offer = await pc.createOffer();
               await pc.setLocalDescription(offer);
               await interviewRoomService.sendSignal(
-                interviewId,
+                roomKey,
                 "offer",
                 JSON.stringify(offer),
               );
@@ -145,7 +145,7 @@ export function useWebRtcRoom(interviewId: number) {
             const answer = await pc.createAnswer();
             await pc.setLocalDescription(answer);
             await interviewRoomService.sendSignal(
-              interviewId,
+              roomKey,
               "answer",
               JSON.stringify(answer),
             );
@@ -216,7 +216,7 @@ export function useWebRtcRoom(interviewId: number) {
       cancelled = true;
       cleanup();
     };
-  }, [interviewId, cleanup]);
+  }, [roomKey, cleanup]);
 
   const toggleMic = () => {
     localStreamRef.current?.getAudioTracks().forEach((t) => {
@@ -278,7 +278,7 @@ export function useWebRtcRoom(interviewId: number) {
 
   const updateSharedCode = (next: string) => {
     setSharedCode(next);
-    interviewRoomService.sendSignal(interviewId, "code", next).catch(() => {});
+    interviewRoomService.sendSignal(roomKey, "code", next).catch(() => {});
   };
 
   return {

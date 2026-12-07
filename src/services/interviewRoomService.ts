@@ -15,25 +15,28 @@ interface ApiEnvelope<T> {
 }
 
 export const interviewRoomService = {
-  async issueTicket(interviewId: number): Promise<RoomTicketDTO> {
+  async issueTicket(roomKey: string): Promise<RoomTicketDTO> {
     const res = await apiClient.post<ApiEnvelope<RoomTicketDTO>>(
-      `/interview-rooms/${interviewId}/ticket`,
+      `/interview-rooms/${encodeURIComponent(roomKey)}/ticket`,
     );
     return res.data.data;
   },
 
   async sendSignal(
-    interviewId: number,
+    roomKey: string,
     type: string,
     payload: string,
   ): Promise<void> {
-    await apiClient.post(`/interview-rooms/${interviewId}/signal`, {
-      type,
-      payload,
-    });
+    await apiClient.post(
+      `/interview-rooms/${encodeURIComponent(roomKey)}/signal`,
+      {
+        type,
+        payload,
+      },
+    );
   },
 
-  eventsUrl(interviewId: number, ticket: string): string {
-    return `${API_BASE_URL}/interview-rooms/${interviewId}/events?ticket=${encodeURIComponent(ticket)}`;
+  eventsUrl(roomKey: string, ticket: string): string {
+    return `${API_BASE_URL}/interview-rooms/${encodeURIComponent(roomKey)}/events?ticket=${encodeURIComponent(ticket)}`;
   },
 };

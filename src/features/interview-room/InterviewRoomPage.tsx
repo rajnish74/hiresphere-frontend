@@ -27,7 +27,7 @@ export const InterviewRoomPage: React.FC = () => {
   const [showCodePad, setShowCodePad] = useState(true);
   const [ending, setEnding] = useState(false);
 
-  const id = Number(interviewId);
+  const roomKey = interviewId ?? "";
   const {
     room,
     error,
@@ -45,7 +45,7 @@ export const InterviewRoomPage: React.FC = () => {
     toggleScreenShare,
     updateSharedCode,
     cleanup,
-  } = useWebRtcRoom(id);
+  } = useWebRtcRoom(roomKey);
 
   const exitTabOrNavigate = () => {
     const fallback =
@@ -63,9 +63,10 @@ export const InterviewRoomPage: React.FC = () => {
   };
 
   const handleEndAndComplete = async () => {
+    if (!room?.interviewId) return;
     setEnding(true);
     try {
-      await interviewScheduleService.completeByRecruiter(id);
+      await interviewScheduleService.completeByRecruiter(room.interviewId);
       cleanup();
       toast.success("Interview marked as completed!");
       exitTabOrNavigate();
@@ -131,7 +132,6 @@ export const InterviewRoomPage: React.FC = () => {
 
   return (
     <div className="h-screen overflow-hidden bg-slate-950 text-white flex flex-col">
-      {/* Top Bar */}
       <header className="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-sm font-bold text-white">
@@ -171,7 +171,6 @@ export const InterviewRoomPage: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Split Area */}
       <main className="flex-1 p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0 overflow-hidden">
         <div
           className={`relative h-full min-h-0 rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden flex items-center justify-center ${
@@ -219,7 +218,6 @@ export const InterviewRoomPage: React.FC = () => {
         )}
       </main>
 
-      {/* Bottom Controls */}
       <footer className="px-5 py-4 border-t border-slate-800 flex items-center justify-center gap-3 flex-wrap">
         <button
           type="button"
@@ -280,7 +278,7 @@ export const InterviewRoomPage: React.FC = () => {
         {room?.myRole === "RECRUITER" && (
           <button
             type="button"
-            disabled={ending}
+            disabled={ending || !room?.interviewId}
             onClick={handleEndAndComplete}
             className="h-11 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-xs font-bold text-white inline-flex items-center gap-2 cursor-pointer"
           >
