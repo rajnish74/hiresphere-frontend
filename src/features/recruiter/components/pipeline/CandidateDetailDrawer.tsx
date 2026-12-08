@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { recruiterService } from "@/services/recruiterService";
@@ -12,9 +12,7 @@ import {
 import { ApplicantAiSummaryCard } from "./ApplicantAiSummaryCard";
 import { RecruiterGithubSnapshot } from "./RecruiterGithubSnapshot";
 import { RecruiterTalentPoolCard } from "./RecruiterTalentPoolCard";
-
 import { RecruiterInterviewSchedulerPanel } from "@/features/interviews/components/RecruiterInterviewSchedulerPanel";
-
 import { RecruiterScorecardsPanel } from "../RecruiterScorecardsPanel";
 import { RecruiterOfferCard } from "../RecruiterOfferCard";
 import { ApplicationChatPanel } from "@/features/messaging/components/ApplicationChatPanel";
@@ -46,16 +44,20 @@ export const CandidateDetailDrawer: React.FC<CandidateDetailDrawerProps> = ({
   const [isDownloading, setIsDownloading] = useState(false);
   const [activeTab, setActiveTab] = useState<CandidateDrawerTab>("OVERVIEW");
 
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     if (!applicationId) return;
     setActiveTab("OVERVIEW");
 
+    let cancelled = false;
     const fetchAllData = async () => {
       setIsLoading(true);
       try {
         const appRes =
           await recruiterService.getApplicationDetail(applicationId);
-        if (appRes?.data) {
+        if (!cancelled && appRes?.data) {
           const appData: RecruiterApplicationResponse = appRes.data;
           setDetails(appData);
 
@@ -65,22 +67,27 @@ export const CandidateDetailDrawer: React.FC<CandidateDetailDrawerProps> = ({
             try {
               const profileRes =
                 await recruiterService.viewCandidateProfile(targetUserId);
-              if (profileRes?.data) setProfile(profileRes.data);
+              if (!cancelled && profileRes?.data) setProfile(profileRes.data);
             } catch {
               // Profile may be private or incomplete
             }
           }
         }
       } catch {
-        toast.error("Failed to load candidate application details");
-        onClose();
+        if (!cancelled) {
+          toast.error("Failed to load candidate application details");
+          onCloseRef.current();
+        }
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
 
     void fetchAllData();
-  }, [applicationId, onClose]);
+    return () => {
+      cancelled = true;
+    };
+  }, [applicationId]);
 
   useEffect(() => {
     if (!applicationId) return;

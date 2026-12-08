@@ -54,6 +54,7 @@ export const RecruiterOfferCard: React.FC<RecruiterOfferCardProps> = ({
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey });
       void queryClient.invalidateQueries({ queryKey: ["recruiter"] });
+      window.dispatchEvent(new Event("hiresphere:realtime-sync"));
       toast.success("Official offer sent to candidate");
       setShowForm(false);
     },
@@ -64,6 +65,8 @@ export const RecruiterOfferCard: React.FC<RecruiterOfferCardProps> = ({
     mutationFn: () => offerService.revoke(applicationId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey });
+      void queryClient.invalidateQueries({ queryKey: ["recruiter"] });
+      window.dispatchEvent(new Event("hiresphere:realtime-sync"));
       toast.info("Offer revoked");
     },
     onError: (err) =>
