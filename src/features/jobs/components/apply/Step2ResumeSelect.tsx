@@ -33,11 +33,13 @@ export const Step2ResumeSelect: React.FC<Props> = ({
 
   const upload = useMutation({
     mutationFn: (file: File) => candidateService.uploadResume(file),
-    onSuccess: (_res, file) => {
-      onChange({ resumeName: file.name });
+    onSuccess: (res, file) => {
+      const savedName =
+        res?.data?.originalName ?? res?.originalName ?? file.name;
+      onChange({ resumeName: savedName });
       qc.invalidateQueries({ queryKey: ["candidate"] });
       toast.success("Resume uploaded", {
-        description: `${file.name} is now the resume on your profile.`,
+        description: `${savedName} is now the resume on your profile.`,
       });
     },
     onError: (err) =>
@@ -56,12 +58,14 @@ export const Step2ResumeSelect: React.FC<Props> = ({
       toast.error("PDF files only", {
         description: "Please choose a resume saved as a PDF.",
       });
+      if (fileRef.current) fileRef.current.value = "";
       return;
     }
     if (file.size > MAX_BYTES) {
       toast.error("File too large", {
         description: "Please choose a file under 5 MB.",
       });
+      if (fileRef.current) fileRef.current.value = "";
       return;
     }
     upload.mutate(file);

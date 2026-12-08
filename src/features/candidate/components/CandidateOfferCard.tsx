@@ -50,6 +50,8 @@ export const CandidateOfferCard: React.FC<CandidateOfferCardProps> = ({
       offerService.decline(applicationId, declineReason.trim() || undefined),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey });
+      void queryClient.invalidateQueries({ queryKey: ["applications"] });
+      void queryClient.invalidateQueries({ queryKey: ["candidate"] });
       toast.info("Offer declined");
       setShowDecline(false);
     },
@@ -160,7 +162,7 @@ export const CandidateOfferCard: React.FC<CandidateOfferCardProps> = ({
             <>
               <div className="space-y-1">
                 <label className="text-[11px] font-semibold text-slate-700">
-                  Type your full name to digitally sign & accept
+                  Type your full name to digitally sign &amp; accept
                 </label>
                 <input
                   type="text"
@@ -190,7 +192,7 @@ export const CandidateOfferCard: React.FC<CandidateOfferCardProps> = ({
                   ) : (
                     <FileSignature className="h-3.5 w-3.5" />
                   )}
-                  Sign & Accept Offer
+                  Sign &amp; Accept Offer
                 </button>
               </div>
               <p className="text-[11px] text-slate-400">

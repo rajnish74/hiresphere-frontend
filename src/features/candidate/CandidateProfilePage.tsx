@@ -185,10 +185,11 @@ export const CandidateProfilePage: React.FC = () => {
             {activeTab === "skills" && (
               <SkillsTab
                 skills={skills}
-                hasResume={Boolean(resumeName)}
+                resumeName={resumeName}
                 onAddSkill={handleAddSkill}
                 onAddSkillsBatch={handleAddSkillsBatch}
                 onRemoveSkill={handleRemoveSkill}
+                onGoToResume={() => handleTabChange("resume")}
               />
             )}
             {activeTab === "resume" && (
