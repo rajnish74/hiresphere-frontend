@@ -8,6 +8,8 @@ import React, {
 } from "react";
 import { toast } from "sonner";
 import { authService } from "@/services/authService";
+import { mfaService } from "@/services/mfaService";
+import { mediaService } from "@/services/mediaService";
 import { SESSION_EXPIRED_EVENT, tokenStorage } from "@/lib/storage";
 import { getErrorMessage } from "@/lib/errors";
 import { queryClient } from "@/lib/queryClient";
@@ -28,6 +30,8 @@ interface LoginResult {
   success: boolean;
   emailVerified: boolean;
   user?: AuthUser;
+  mfaRequired?: boolean;
+  mfaChallengeToken?: string;
 }
 
 interface AuthContextType {
@@ -37,6 +41,7 @@ interface AuthContextType {
   updateAvatar: (base64OrUrl: string) => void;
   removeAvatar: () => void;
   login: (email: string, password: string) => Promise<LoginResult>;
+  verifyMfaLogin: (challengeToken: string, code: string) => Promise<boolean>;
   register: (
     fullName: string,
     email: string,
@@ -58,7 +63,6 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  // A session exists only if we have BOTH a user and an access token.
   const [user, setUser] = useState<AuthUser | null>(() =>
     tokenStorage.getAccessToken() ? tokenStorage.getUser() : null,
   );
@@ -73,7 +77,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     (accessToken: string, refreshToken: string, nextUser: AuthUser) => {
       tokenStorage.setTokens(accessToken, refreshToken);
       tokenStorage.setUser(nextUser);
-      queryClient.clear(); // never show a previous user's cached data
+      queryClient.clear();
       setUser(nextUser);
     },
     [],
@@ -107,17 +111,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       setUser(fresh);
       return fresh;
     } catch {
-      // 401s are handled by the API client (refresh, or session-expired event).
       return null;
     }
   }, []);
 
-  // Sync with the database once on app load.
   useEffect(() => {
     if (tokenStorage.getAccessToken()) void refreshUser();
   }, [refreshUser]);
 
-  // The API client fires this when the refresh token is rejected.
+  // Restore uploaded avatar from server after login / reload if localStorage was cleared.
+  useEffect(() => {
+    if (!user?.id || avatarUrl) return;
+
+    let cancelled = false;
+    const url = mediaService.avatarUrlFor(user.id);
+    const img = new Image();
+
+    img.onload = () => {
+      if (!cancelled) {
+        tokenStorage.setAvatar(url);
+        setAvatarUrl(url);
+      }
+    };
+
+    img.src = url;
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id, avatarUrl]);
+
   useEffect(() => {
     const onExpired = () => {
       endSession();
@@ -127,6 +150,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     };
 
     window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
   }, [endSession]);
 
@@ -134,6 +158,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     async (email, password) => {
       try {
         const { data } = await authService.login({ email, password });
+
+        if (data.mfaRequired && data.mfaChallengeToken) {
+          return {
+            success: false,
+            emailVerified: false,
+            mfaRequired: true,
+            mfaChallengeToken: data.mfaChallengeToken,
+          };
+        }
+
         startSession(data.accessToken, data.refreshToken, data.user);
 
         return {
@@ -152,6 +186,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     [startSession],
   );
 
+  const verifyMfaLogin = useCallback<AuthContextType["verifyMfaLogin"]>(
+    async (challengeToken, code) => {
+      try {
+        const { data } = await mfaService.verifyLogin(challengeToken, code);
+
+        startSession(data.accessToken, data.refreshToken, data.user);
+
+        return true;
+      } catch (err) {
+        toast.error("Verification failed", {
+          description: getErrorMessage(err, "Invalid 6-digit or backup code"),
+        });
+
+        return false;
+      }
+    },
+    [startSession],
+  );
+
   const register = useCallback<AuthContextType["register"]>(
     async (fullName, email, password, role) => {
       try {
@@ -163,6 +216,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         });
 
         startSession(data.accessToken, data.refreshToken, data.user);
+
         return true;
       } catch (err) {
         toast.error("Sign up failed", {
@@ -181,10 +235,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     toast.info("Logged out successfully");
   }, [endSession]);
 
-  // Avatar is stored locally for now. TODO(backend): persist via a profile-photo endpoint.
+  // Update avatar with cache-busting URL.
   const updateAvatar = useCallback((value: string) => {
-    tokenStorage.setAvatar(value);
-    setAvatarUrl(value);
+    const bust = value.startsWith("http")
+      ? `${value}${value.includes("?") ? "&" : "?"}v=${Date.now()}`
+      : value;
+
+    tokenStorage.setAvatar(bust);
+    setAvatarUrl(bust);
+
     toast.success("Profile photo updated");
   }, []);
 
@@ -202,6 +261,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       updateAvatar,
       removeAvatar,
       login,
+      verifyMfaLogin,
       register,
       logout,
       refreshUser,
@@ -215,6 +275,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       updateAvatar,
       removeAvatar,
       login,
+      verifyMfaLogin,
       register,
       logout,
       refreshUser,
