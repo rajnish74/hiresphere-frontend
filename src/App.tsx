@@ -122,6 +122,12 @@ const SkillAssessmentsPage = page(
   "SkillAssessmentsPage",
 );
 
+// Career Coach
+const CareerCoachPage = page(
+  () => import("./features/career-coach/CareerCoachPage"),
+  "CareerCoachPage",
+);
+
 // Interview room
 const InterviewRoomPage = page(
   () => import("./features/interview-room/InterviewRoomPage"),
@@ -294,6 +300,7 @@ export default function App() {
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/resume-builder" element={<ResumeBuilderPage />} />
                 <Route path="/mock-interview" element={<MockInterviewPage />} />
+                <Route path="/career-coach" element={<CareerCoachPage />} />
                 <Route path="/assessments" element={<SkillAssessmentsPage />} />
               </Route>
             </Route>
