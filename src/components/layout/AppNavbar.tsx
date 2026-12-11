@@ -39,6 +39,7 @@ const CANDIDATE_LINKS: NavLink[] = [
   { to: "/resume-builder", label: "Resume Studio" },
   { to: "/mock-interview", label: "Mock Interview" },
   { to: "/career-coach", label: "Career Coach" },
+  { to: "/salary-insights", label: "Salaries" },
 ];
 
 /** Secondary links live cleanly inside the top-right account dropdown. */

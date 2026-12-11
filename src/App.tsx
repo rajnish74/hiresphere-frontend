@@ -43,6 +43,12 @@ const AboutUsPage = page(
   "AboutUsPage",
 );
 
+// Salary Insights
+const SalaryInsightsPage = page(
+  () => import("./features/salary/SalaryInsightsPage"),
+  "SalaryInsightsPage",
+);
+
 // Auth
 const LoginPage = page(
   () => import("./features/auth/pages/LoginPage"),
@@ -271,6 +277,9 @@ export default function App() {
               <Route path="/companies/:id" element={<CompanyDetailPage />} />
               <Route path="/why-hiresphere" element={<WhyHireSpherePage />} />
               <Route path="/about" element={<AboutUsPage />} />
+
+              {/* Salary Insights */}
+              <Route path="/salary-insights" element={<SalaryInsightsPage />} />
             </Route>
 
             {/* Shared Interview Room: Recruiter & Candidate */}
