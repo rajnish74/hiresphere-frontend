@@ -16,6 +16,7 @@ import {
   ExternalLink,
   ShieldCheck,
   Plus,
+  Webhook,
 } from "lucide-react";
 import { HireSphereLogo } from "../common/HireSphereLogo";
 
@@ -61,6 +62,12 @@ const recruiterMenuItems = [
     label: "Company Profile",
     icon: Building2,
     path: "/recruiter/company",
+    interviewerAllowed: false,
+  },
+  {
+    label: "Webhooks",
+    icon: Webhook,
+    path: "/recruiter/webhooks",
     interviewerAllowed: false,
   },
   {

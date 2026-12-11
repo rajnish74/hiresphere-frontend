@@ -1,6 +1,12 @@
 import React, { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, Info, Loader2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Info,
+  Loader2,
+  ShieldCheck,
+} from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { FormField } from "@/components/ui/FormField";
@@ -14,7 +20,7 @@ type Field = "email" | "password";
 
 export const LoginForm: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const { login } = useAuth();
+  const { login, verifyMfaLogin } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [touched, setTouched] = useState<Record<Field, boolean>>({
@@ -22,6 +28,10 @@ export const LoginForm: React.FC = () => {
     password: false,
   });
   const [isLoading, setIsLoading] = useState(false);
+
+  // Gate 2 state (active only when 2FA is enabled for this account)
+  const [mfaToken, setMfaToken] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState("");
 
   const errors: Record<Field, string | undefined> = {
     email: !email.trim()
@@ -41,13 +51,93 @@ export const LoginForm: React.FC = () => {
 
     setIsLoading(true);
     try {
-      // On success the AuthLayout notices the session and redirects to
-      // ?redirect= or the user's portal. A failure toast comes from AuthContext.
-      await login(email.trim(), password);
+      const res = await login(email.trim(), password);
+      if (res.mfaRequired && res.mfaChallengeToken) {
+        setMfaToken(res.mfaChallengeToken);
+        setMfaCode("");
+      }
     } finally {
       setIsLoading(false);
     }
   };
+
+  const handleVerifyMfa = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!mfaToken || !mfaCode.trim()) return;
+
+    setIsLoading(true);
+    try {
+      await verifyMfaLogin(mfaToken, mfaCode.trim());
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (mfaToken) {
+    return (
+      <div className="mx-auto w-full max-w-[420px] space-y-6">
+        <div className="space-y-1.5">
+          <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
+            <ShieldCheck className="h-5 w-5" />
+          </div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
+            Two-Factor Verification
+          </h1>
+          <p className="text-sm text-slate-500">
+            Enter the 6-digit code from your authenticator app, or one of your
+            backup codes.
+          </p>
+        </div>
+
+        <form onSubmit={handleVerifyMfa} className="space-y-4">
+          <FormField label="Authentication code">
+            {({ invalid, ...a11y }) => (
+              <Input
+                {...a11y}
+                invalid={invalid}
+                type="text"
+                autoFocus
+                autoComplete="one-time-code"
+                placeholder="123456 or A7K9-M2P4"
+                value={mfaCode}
+                onChange={(e) => setMfaCode(e.target.value)}
+                disabled={isLoading}
+                className="h-12 rounded-xl px-4 text-center font-mono text-base tracking-widest"
+              />
+            )}
+          </FormField>
+
+          <Button
+            type="submit"
+            size="md"
+            disabled={isLoading || !mfaCode.trim()}
+            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl text-sm font-semibold"
+          >
+            {isLoading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" /> Verifying...
+              </>
+            ) : (
+              <>
+                Verify &amp; Sign In <ArrowRight className="h-4 w-4" />
+              </>
+            )}
+          </Button>
+        </form>
+
+        <button
+          type="button"
+          onClick={() => {
+            setMfaToken(null);
+            setMfaCode("");
+          }}
+          className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to password login
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-[420px] space-y-6">

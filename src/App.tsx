@@ -162,6 +162,11 @@ const RecruiterAnalyticsPage = page(
   "RecruiterAnalyticsPage",
 );
 
+// Recruiter Webhooks
+const RecruiterWebhooksPage = lazy(
+  () => import("./features/recruiter/pages/RecruiterWebhooksPage"),
+);
+
 // Admin console
 const AdminDashboardPage = page(
   () => import("./features/admin/pages/AdminDashboardPage"),
@@ -227,6 +232,7 @@ export default function App() {
         <ScrollToTop />
         <RealtimeSyncBridge />
         <MaintenanceBanner />
+
         <Toaster
           position="bottom-right"
           richColors
@@ -278,7 +284,6 @@ export default function App() {
                 {/* <Route path="/jobs/:id/apply" element={<ApplyJobPage />} /> */}
                 <Route path="/applications" element={<MyApplicationsPage />} />
 
-                {/* Target of the link in status-change emails */}
                 <Route
                   path="/applications/:id"
                   element={<CandidateApplicationRedirect />}
@@ -293,7 +298,7 @@ export default function App() {
               </Route>
             </Route>
 
-            {/* Applying to a job: focus layout (no navigation to wander off to) */}
+            {/* Applying to a job: focus layout */}
             <Route element={<ProtectedRoute roles={["CANDIDATE"]} />}>
               <Route element={<FocusLayout />}>
                 <Route path="/jobs/:id/apply" element={<ApplyJobPage />} />
@@ -307,48 +312,66 @@ export default function App() {
                   path="/recruiter"
                   element={<Navigate to="/recruiter/dashboard" replace />}
                 />
+
                 <Route
                   path="/recruiter/dashboard"
                   element={<RecruiterDashboardPage />}
                 />
+
                 <Route path="/recruiter/jobs" element={<ManageJobsPage />} />
                 <Route path="/recruiter/jobs/new" element={<PostJobPage />} />
+
                 <Route
                   path="/recruiter/jobs/:id"
                   element={<RecruiterJobRedirect />}
                 />
+
                 <Route
                   path="/recruiter/jobs/:id/edit"
                   element={<PostJobPage />}
                 />
+
                 <Route
                   path="/recruiter/jobs/:id/pipeline"
                   element={<CandidatePipelinePage />}
                 />
+
                 <Route
                   path="/recruiter/applications/:id"
                   element={<RecruiterApplicationRedirect />}
                 />
+
                 <Route
                   path="/recruiter/candidates"
                   element={<AllCandidatesPage />}
                 />
+
                 <Route
                   path="/recruiter/interviews"
                   element={<RecruiterInterviewsPage />}
                 />
+
                 <Route
                   path="/recruiter/analytics"
                   element={<RecruiterAnalyticsPage />}
                 />
+
+                {/* Recruiter Webhooks */}
+                <Route
+                  path="/recruiter/webhooks"
+                  element={<RecruiterWebhooksPage />}
+                />
+
                 <Route
                   path="/recruiter/company"
                   element={<RecruiterCompanyPage />}
                 />
+
                 <Route
                   path="/recruiter/accept-invite"
                   element={<AcceptTeamInvitePage />}
                 />
+
                 <Route path="/recruiter/settings" element={<SettingsPage />} />
               </Route>
             </Route>
@@ -360,33 +383,42 @@ export default function App() {
                   path="/admin"
                   element={<Navigate to="/admin/dashboard" replace />}
                 />
+
                 <Route
                   path="/admin/dashboard"
                   element={<AdminDashboardPage />}
                 />
+
                 <Route
                   path="/admin/companies"
                   element={<AdminCompaniesPage />}
                 />
+
                 <Route
                   path="/admin/reports"
                   element={<AdminJobReportsPage />}
                 />
+
                 <Route path="/admin/users" element={<AdminUsersPage />} />
                 <Route path="/admin/jobs" element={<AdminJobsPage />} />
+
                 <Route
                   path="/admin/applications"
                   element={<AdminApplicationsPage />}
                 />
+
                 <Route path="/admin/ai" element={<AdminAiPage />} />
+
                 <Route
                   path="/admin/audit-logs"
                   element={<AdminAuditLogsPage />}
                 />
+
                 <Route
                   path="/admin/email-logs"
                   element={<AdminEmailLogsPage />}
                 />
+
                 <Route path="/admin/settings" element={<SettingsPage />} />
               </Route>
             </Route>
