@@ -59,6 +59,7 @@ export const ApplyJobPage: React.FC = () => {
     resumeName: "",
     note: "",
   });
+
   const patch = (p: Partial<ApplyFormData>) => setForm((f) => ({ ...f, ...p }));
 
   // ---- data ----
@@ -85,10 +86,13 @@ export const ApplyJobPage: React.FC = () => {
 
   // Fill the form once from the profile, never overwriting what the user typed.
   const prefilled = useRef(false);
+
   useEffect(() => {
     const p = prefillQuery.data;
     if (!p || prefilled.current) return;
+
     prefilled.current = true;
+
     setForm((prev) => ({
       ...prev,
       fullName: p.fullName || prev.fullName,
@@ -119,7 +123,9 @@ export const ApplyJobPage: React.FC = () => {
         description: `Check your inbox (${user?.email}).`,
       }),
     onError: (err) =>
-      toast.error("Could not resend", { description: getErrorMessage(err) }),
+      toast.error("Could not resend", {
+        description: getErrorMessage(err),
+      }),
   });
 
   const submit = useMutation({
@@ -137,16 +143,20 @@ export const ApplyJobPage: React.FC = () => {
       qc.invalidateQueries({ queryKey: queryKeys.jobs.all });
       qc.invalidateQueries({ queryKey: ["candidate"] });
       qc.invalidateQueries({ queryKey: queryKeys.notifications.all });
+
       toast.success("Application submitted", {
         description: `${jobQuery.data?.companyName ?? "The employer"} has received it.`,
       });
+
       const appId = res?.data?.id;
+
       navigate(appId ? `/applications?open=${appId}` : "/applications", {
         replace: true,
       });
     },
     onError: (err) => {
       const msg = getErrorMessage(err, "Failed to submit your application.");
+
       if (getErrorStatus(err) === 409) {
         toast.info("You have already applied to this job");
         navigate(`/jobs/${id}`, { replace: true });
@@ -162,8 +172,10 @@ export const ApplyJobPage: React.FC = () => {
 
   // ---- guards ----
   if (!id) return <Navigate to="/jobs" replace />;
-  if (jobQuery.isLoading || flagsQuery.isLoading)
+
+  if (jobQuery.isLoading || flagsQuery.isLoading) {
     return <PageLoader label="Loading application..." />;
+  }
 
   if (jobQuery.isError) {
     return getErrorStatus(jobQuery.error) === 404 ? (
@@ -201,6 +213,7 @@ export const ApplyJobPage: React.FC = () => {
             >
               Track application
             </Button>
+
             <Button
               variant="outline"
               onClick={() => navigate(`/jobs/${id}`)}
@@ -217,6 +230,7 @@ export const ApplyJobPage: React.FC = () => {
   // ---- step logic ----
   const errors: ApplyErrors =
     step === 1 ? validateDetails(form) : step === 2 ? validateResume(form) : {};
+
   const shownErrors: ApplyErrors = showErrors ? errors : {};
   const unverified = user !== null && !user.emailVerified;
   const isLast = step === APPLY_STEP_COUNT;
@@ -227,6 +241,7 @@ export const ApplyJobPage: React.FC = () => {
         setShowErrors(true);
         return;
       }
+
       setShowErrors(false);
       setStep((s) => s + 1);
     } else {
@@ -251,9 +266,12 @@ export const ApplyJobPage: React.FC = () => {
           onClick={() => navigate(`/jobs/${id}`)}
           className="flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap font-semibold text-slate-600 transition-colors hover:text-primary-600"
         >
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to job
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to job
         </button>
+
         <span aria-hidden="true">/</span>
+
         <span className="min-w-0 truncate">
           Apply for <strong className="text-slate-800">{job.title}</strong> at{" "}
           {job.companyName}
@@ -267,12 +285,14 @@ export const ApplyJobPage: React.FC = () => {
         >
           <div className="flex items-start gap-3 text-xs text-amber-900">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+
             <p>
               <strong>Verify your email to submit.</strong> You can fill in the
               form now, but employers only receive applications from verified
               accounts.
             </p>
           </div>
+
           <Button
             variant="outline"
             size="sm"
@@ -308,6 +328,7 @@ export const ApplyJobPage: React.FC = () => {
             <p className="text-xs font-bold text-slate-800">
               What happens next
             </p>
+
             <ol className="list-decimal space-y-1 pl-4 text-[11px] leading-relaxed text-slate-600">
               <li>{job.companyName} receives your details and resume.</li>
               <li>Follow the status under My Applications.</li>
@@ -326,13 +347,16 @@ export const ApplyJobPage: React.FC = () => {
               onChange={patch}
             />
           )}
+
           {step === 2 && (
             <Step2ResumeSelect
+              jobId={Number(id)}
               form={form}
               errors={shownErrors}
               onChange={patch}
             />
           )}
+
           {step === 3 && (
             <Step3Review
               form={form}
@@ -351,7 +375,8 @@ export const ApplyJobPage: React.FC = () => {
                 disabled={submit.isPending}
                 className="h-11 cursor-pointer rounded-xl px-4 text-xs font-semibold"
               >
-                <ArrowLeft className="mr-1.5 h-3.5 w-3.5" /> Back
+                <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
+                Back
               </Button>
             ) : (
               <span />
@@ -365,13 +390,15 @@ export const ApplyJobPage: React.FC = () => {
             >
               {submit.isPending ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> Submitting...
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Submitting...
                 </>
               ) : isLast ? (
                 "Submit application"
               ) : (
                 <>
-                  Continue <ArrowRight className="h-3.5 w-3.5" />
+                  Continue
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </>
               )}
             </Button>

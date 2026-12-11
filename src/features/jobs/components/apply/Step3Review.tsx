@@ -81,15 +81,18 @@ export const Step3Review: React.FC<Props> = ({ form, companyName, onEdit }) => {
             {form.resumeName.trim()}
           </span>
         </Row>
-        <Row label="Message">
-          {form.note.trim() ? (
-            <span className="whitespace-pre-wrap font-normal text-slate-700">
-              {form.note.trim()}
-            </span>
-          ) : (
-            NOT_SET
-          )}
-        </Row>
+        <div className="space-y-2 py-3">
+          <dt className="text-slate-500">Cover Letter / Message</dt>
+          <dd className="min-w-0">
+            {form.note.trim() ? (
+              <p className="whitespace-pre-wrap rounded-xl border border-slate-200/80 bg-white p-4 text-left font-normal leading-relaxed text-slate-700">
+                {form.note.trim()}
+              </p>
+            ) : (
+              NOT_SET
+            )}
+          </dd>
+        </div>
       </Section>
 
       <p className="text-[11px] leading-relaxed text-slate-400">

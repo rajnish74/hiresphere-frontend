@@ -13,10 +13,12 @@ import { FormField } from "@/components/ui/FormField";
 import { candidateService } from "@/services/candidateService";
 import { getErrorMessage } from "@/lib/errors";
 import { NOTE_MAX, type ApplyErrors, type ApplyFormData } from "./types";
+import { AiCoverLetterCard } from "./AiCoverLetterCard";
 
 interface Props {
   form: ApplyFormData;
   errors: ApplyErrors;
+  jobId: number;
   onChange: (patch: Partial<ApplyFormData>) => void;
 }
 
@@ -26,6 +28,7 @@ const ALLOWED = /\.pdf$/i;
 export const Step2ResumeSelect: React.FC<Props> = ({
   form,
   errors,
+  jobId,
   onChange,
 }) => {
   const qc = useQueryClient();
@@ -36,8 +39,10 @@ export const Step2ResumeSelect: React.FC<Props> = ({
     onSuccess: (res, file) => {
       const savedName =
         res?.data?.originalName ?? res?.originalName ?? file.name;
+
       onChange({ resumeName: savedName });
       qc.invalidateQueries({ queryKey: ["candidate"] });
+
       toast.success("Resume uploaded", {
         description: `${savedName} is now the resume on your profile.`,
       });
@@ -54,20 +59,25 @@ export const Step2ResumeSelect: React.FC<Props> = ({
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
     if (!ALLOWED.test(file.name)) {
       toast.error("PDF files only", {
         description: "Please choose a resume saved as a PDF.",
       });
+
       if (fileRef.current) fileRef.current.value = "";
       return;
     }
+
     if (file.size > MAX_BYTES) {
       toast.error("File too large", {
         description: "Please choose a file under 5 MB.",
       });
+
       if (fileRef.current) fileRef.current.value = "";
       return;
     }
+
     upload.mutate(file);
   };
 
@@ -98,6 +108,7 @@ export const Step2ResumeSelect: React.FC<Props> = ({
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
               <FileText className="h-6 w-6" />
             </div>
+
             <div className="min-w-0">
               <p
                 className="truncate text-xs font-bold text-slate-900"
@@ -105,8 +116,10 @@ export const Step2ResumeSelect: React.FC<Props> = ({
               >
                 {form.resumeName.trim()}
               </p>
+
               <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
-                <CheckCircle2 className="h-3 w-3" /> On your profile
+                <CheckCircle2 className="h-3 w-3" />
+                On your profile
               </p>
             </div>
           </div>
@@ -121,7 +134,7 @@ export const Step2ResumeSelect: React.FC<Props> = ({
           >
             {upload.isPending ? (
               <>
-                <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />{" "}
+                <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
                 Uploading...
               </>
             ) : (
@@ -147,6 +160,7 @@ export const Step2ResumeSelect: React.FC<Props> = ({
               <Upload className="h-6 w-6" />
             )}
           </div>
+
           <div>
             <p className="text-xs font-bold text-slate-800">
               {upload.isPending ? "Uploading..." : "Upload your resume"}
@@ -163,7 +177,8 @@ export const Step2ResumeSelect: React.FC<Props> = ({
           role="alert"
           className="flex items-center gap-1 text-[11px] font-medium text-rose-600"
         >
-          <AlertCircle className="h-3 w-3" /> {errors.resumeName}
+          <AlertCircle className="h-3 w-3" />
+          {errors.resumeName}
         </p>
       )}
 
@@ -171,6 +186,12 @@ export const Step2ResumeSelect: React.FC<Props> = ({
         Uploading a new file replaces the resume on your profile, so your next
         applications use it too.
       </p>
+
+      {/* AI Cover Letter Generator */}
+      <AiCoverLetterCard
+        jobId={jobId}
+        onUseCoverLetter={(text) => onChange({ note: text.slice(0, NOTE_MAX) })}
+      />
 
       <FormField
         label="Message to the hiring team (optional)"
