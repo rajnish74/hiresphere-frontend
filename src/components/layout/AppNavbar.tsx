@@ -6,6 +6,7 @@ import {
   Briefcase,
   Building2,
   ChevronDown,
+  IndianRupee,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -39,7 +40,6 @@ const CANDIDATE_LINKS: NavLink[] = [
   { to: "/resume-builder", label: "Resume Studio" },
   { to: "/mock-interview", label: "Mock Interview" },
   { to: "/career-coach", label: "Career Coach" },
-  { to: "/salary-insights", label: "Salaries" },
 ];
 
 /** Secondary links live cleanly inside the top-right account dropdown. */
@@ -47,6 +47,7 @@ const CANDIDATE_MENU: MenuItem[] = [
   { to: "/profile", label: "Profile & Photo", icon: User },
   { to: "/saved-jobs", label: "Saved Jobs", icon: Bookmark },
   { to: "/companies", label: "Browse Companies", icon: Building2 },
+  { to: "/salary-insights", label: "Salary Insights", icon: IndianRupee },
   { to: "/assessments", label: "Skill Tests", icon: Award },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
