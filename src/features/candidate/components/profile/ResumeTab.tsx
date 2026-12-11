@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmationModal } from "@/components/common/ConfirmationModal";
 import { candidateService } from "@/services/candidateService";
 import { getErrorMessage } from "@/lib/errors";
+import { ResumeAutoFillCard } from "./ResumeAutoFillCard";
 
 interface ResumeTabProps {
   initialResumeName?: string | null;
@@ -334,6 +335,8 @@ export const ResumeTab: React.FC<ResumeTabProps> = ({
           </div>
         </div>
       )}
+
+      {currentResume && <ResumeAutoFillCard />}
 
       <ConfirmationModal
         isOpen={confirmDelete}
