@@ -56,6 +56,7 @@ export const CandidateProfilePage: React.FC = () => {
     experiences,
     educations,
     projects,
+    fetchProfile,
     handleSavePersonalInfo,
     handleAddExperience,
     handleDeleteExperience,
@@ -161,6 +162,7 @@ export const CandidateProfilePage: React.FC = () => {
                 onSave={handleSavePersonalInfo}
               />
             )}
+
             {activeTab === "experience" && (
               <ExperienceTab
                 experiences={experiences}
@@ -168,6 +170,7 @@ export const CandidateProfilePage: React.FC = () => {
                 onDelete={handleDeleteExperience}
               />
             )}
+
             {activeTab === "education" && (
               <EducationTab
                 educations={educations}
@@ -175,6 +178,7 @@ export const CandidateProfilePage: React.FC = () => {
                 onDelete={handleDeleteEducation}
               />
             )}
+
             {activeTab === "projects" && (
               <ProjectsTab
                 projects={projects}
@@ -182,6 +186,7 @@ export const CandidateProfilePage: React.FC = () => {
                 onDelete={handleDeleteProject}
               />
             )}
+
             {activeTab === "skills" && (
               <SkillsTab
                 skills={skills}
@@ -192,10 +197,12 @@ export const CandidateProfilePage: React.FC = () => {
                 onGoToResume={() => handleTabChange("resume")}
               />
             )}
+
             {activeTab === "resume" && (
               <ResumeTab
                 initialResumeName={resumeName}
                 onResumeChange={setResumeName}
+                onProfileUpdated={fetchProfile}
               />
             )}
           </Card>

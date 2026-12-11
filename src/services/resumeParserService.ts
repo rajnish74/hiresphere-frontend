@@ -3,46 +3,72 @@ import { apiClient } from "./apiClient";
 export interface ParsedExperience {
   company: string;
   title: string;
-  location: string;
-  startDate: string;
-  endDate: string;
-  description: string;
+  location?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  description?: string | null;
 }
 
 export interface ParsedEducation {
   institution: string;
   degree: string;
-  fieldOfStudy: string;
-  startYear: number;
-  endYear: number;
+  fieldOfStudy?: string | null;
+  startYear?: number | string | null;
+  endYear?: number | string | null;
+  grade?: string | null;
 }
 
 export interface ParsedProject {
-  name: string;
-  description: string;
-  techStack: string;
-  projectUrl: string;
+  title: string;
+  description?: string | null;
+  techStack?: string | null;
+  projectUrl?: string | null;
+  repoUrl?: string | null;
 }
 
-export interface ParsedResumeData {
-  fileName: string;
-  piiRedactedCount: number;
-  headline: string;
-  summary: string;
-  location: string;
-  linkedinUrl: string;
-  githubUrl: string;
+export interface ParsedResumeProfile {
+  resumeName: string;
+  contactDetailsRemoved: number;
+  headline?: string | null;
+  summary?: string | null;
+  location?: string | null;
+  linkedinUrl?: string | null;
+  githubUrl?: string | null;
+  portfolioUrl?: string | null;
   skills: string[];
-  experiences: ParsedExperience[];
-  educations: ParsedEducation[];
+  experience: ParsedExperience[];
+  education: ParsedEducation[];
   projects: ParsedProject[];
 }
 
 export const resumeParserService = {
-  parseResume: async (): Promise<ParsedResumeData> => {
+  parseResume: async (): Promise<ParsedResumeProfile> => {
     const res = await apiClient.post("/candidates/me/ai/parse-resume", {
       consent: true,
     });
-    return res.data.data;
+    const raw = res.data?.data ?? res.data ?? {};
+    // Normalize plural/singular keys from backend so UI never crashes on undefined.length
+    return {
+      resumeName: raw.resumeName ?? "resume.pdf",
+      contactDetailsRemoved: raw.contactDetailsRemoved ?? 0,
+      headline: raw.headline ?? null,
+      summary: raw.summary ?? null,
+      location: raw.location ?? null,
+      linkedinUrl: raw.linkedinUrl ?? null,
+      githubUrl: raw.githubUrl ?? null,
+      portfolioUrl: raw.portfolioUrl ?? null,
+      skills: Array.isArray(raw.skills) ? raw.skills : [],
+      experience: Array.isArray(raw.experience)
+        ? raw.experience
+        : Array.isArray(raw.experiences)
+          ? raw.experiences
+          : [],
+      education: Array.isArray(raw.education)
+        ? raw.education
+        : Array.isArray(raw.educations)
+          ? raw.educations
+          : [],
+      projects: Array.isArray(raw.projects) ? raw.projects : [],
+    };
   },
 };

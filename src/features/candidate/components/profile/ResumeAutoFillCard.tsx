@@ -1,323 +1,137 @@
 import React, { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Loader2, ShieldCheck, Sparkles } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { Loader2, Sparkles, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
-import { candidateService } from "@/services/candidateService";
 import {
   resumeParserService,
-  type ParsedResumeData,
+  type ParsedResumeProfile,
 } from "@/services/resumeParserService";
 import { getErrorMessage } from "@/lib/errors";
+import {
+  applyParsedProfile,
+  type AutoFillSectionKey,
+  type AutoFillSelection,
+} from "./resumeAutoFillMapper";
+import { ResumeAutoFillPreview } from "./ResumeAutoFillPreview";
 
-// backend ExperienceRequest expects YYYY-MM-DD
-function toIsoDate(val?: string): string | undefined {
-  if (!val) return undefined;
-  const clean = val.trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
-  if (/^\d{4}-\d{2}$/.test(clean)) return `${clean}-01`;
-  if (/^\d{4}$/.test(clean)) return `${clean}-01-01`;
-  return undefined;
+interface ResumeAutoFillCardProps {
+  hasResume: boolean;
+  onApplied?: () => Promise<void> | void;
 }
 
-export const ResumeAutoFillCard: React.FC = () => {
-  const qc = useQueryClient();
-  const [consent, setConsent] = useState(false);
-  const [parsing, setParsing] = useState(false);
+const DEFAULT_SELECTION: AutoFillSelection = {
+  basic: true,
+  skills: true,
+  experience: true,
+  education: true,
+  projects: true,
+};
+
+export const ResumeAutoFillCard: React.FC<ResumeAutoFillCardProps> = ({
+  hasResume,
+  onApplied,
+}) => {
+  const [parsed, setParsed] = useState<ParsedResumeProfile | null>(null);
   const [applying, setApplying] = useState(false);
-  const [parsed, setParsed] = useState<ParsedResumeData | null>(null);
+  const [selected, setSelected] =
+    useState<AutoFillSelection>(DEFAULT_SELECTION);
 
-  const [applyBasic, setApplyBasic] = useState(true);
-  const [applySkills, setApplySkills] = useState(true);
-  const [applyExp, setApplyExp] = useState(true);
-  const [applyEdu, setApplyEdu] = useState(true);
-  const [applyProjects, setApplyProjects] = useState(true);
-
-  const handleParse = async () => {
-    if (!consent) return;
-    setParsing(true);
-    try {
-      const data = await resumeParserService.parseResume();
+  const parseMutation = useMutation({
+    mutationFn: resumeParserService.parseResume,
+    onSuccess: (data) => {
       setParsed(data);
-      toast.success("Resume parsed — review fields below before saving");
-    } catch (err) {
-      toast.error(getErrorMessage(err, "Could not parse resume"));
-    } finally {
-      setParsing(false);
-    }
-  };
+      setSelected(DEFAULT_SELECTION);
+      toast.success("Resume parsed! Review and apply to your profile.");
+    },
+    onError: (err) =>
+      toast.error("Could not parse resume", {
+        description: getErrorMessage(err, "Try again in a moment."),
+      }),
+  });
+
+  const handleToggle = (key: AutoFillSectionKey) =>
+    setSelected((prev) => ({ ...prev, [key]: !prev[key] }));
 
   const handleApply = async () => {
     if (!parsed) return;
+
     setApplying(true);
+
     try {
-      const profileRes = await candidateService.getProfile();
-      const existing = profileRes?.data ?? profileRes ?? {};
-
-      if (applyBasic) {
-        await candidateService.updateProfile({
-          headline: parsed.headline || existing.headline || "",
-          summary: parsed.summary || existing.summary || "",
-          location: parsed.location || existing.location || "",
-          linkedinUrl: parsed.linkedinUrl || existing.linkedinUrl || undefined,
-          githubUrl: parsed.githubUrl || existing.githubUrl || undefined,
-          portfolioUrl: existing.portfolioUrl || undefined,
-          visibility: existing.visibility || "PUBLIC",
-          openToWork: existing.openToWork ?? true,
-        });
-      }
-
-      if (applySkills && parsed.skills.length > 0) {
-        // merge with existing skills instead of wiping them
-        const prevSkills: string[] = Array.isArray(existing.skills)
-          ? existing.skills.map((s: string | { name: string }) =>
-              typeof s === "string" ? s : s.name,
-            )
-          : [];
-        const merged = Array.from(new Set([...prevSkills, ...parsed.skills]));
-        await candidateService.updateSkills(merged);
-      }
-
-      const tasks: Promise<unknown>[] = [];
-
-      if (applyExp) {
-        for (const exp of parsed.experiences) {
-          const startDate = toIsoDate(exp.startDate);
-          if (!exp.company || !exp.title || !startDate) continue;
-          tasks.push(
-            candidateService.addExperience({
-              company: exp.company,
-              title: exp.title,
-              location: exp.location || undefined,
-              startDate,
-              endDate: toIsoDate(exp.endDate),
-              description: exp.description || undefined,
-            }),
-          );
-        }
-      }
-
-      if (applyEdu) {
-        for (const edu of parsed.educations) {
-          if (!edu.institution || !edu.degree || !edu.startYear) continue;
-          tasks.push(
-            candidateService.addEducation({
-              institution: edu.institution,
-              degree: edu.degree,
-              fieldOfStudy: edu.fieldOfStudy || undefined,
-              startYear: edu.startYear,
-              endYear: edu.endYear || undefined,
-            }),
-          );
-        }
-      }
-
-      if (applyProjects) {
-        for (const proj of parsed.projects) {
-          if (!proj.name) continue;
-          tasks.push(
-            candidateService.addProject({
-              title: proj.name,
-              description: proj.description || undefined,
-              techStack: proj.techStack || undefined,
-              projectUrl: proj.projectUrl?.startsWith("http")
-                ? proj.projectUrl
-                : undefined,
-            }),
-          );
-        }
-      }
-
-      await Promise.allSettled(tasks);
-      await qc.invalidateQueries({ queryKey: ["candidate"] });
-      toast.success("Profile auto-filled from your resume!");
-      setParsed(null);
-    } catch (err) {
-      toast.error(
-        getErrorMessage(err, "Some profile fields could not be saved"),
+      const { saved, skipped, failed } = await applyParsedProfile(
+        parsed,
+        selected,
       );
+
+      await onApplied?.();
+
+      const skipNote = skipped > 0 ? `, ${skipped} duplicate(s) skipped` : "";
+
+      if (failed === 0 && saved > 0) {
+        toast.success(`Profile updated (${saved} saved${skipNote})!`);
+        setParsed(null);
+      } else if (saved === 0 && skipped > 0 && failed === 0) {
+        toast.info(`Already up to date (${skipped} duplicate(s) skipped).`);
+        setParsed(null);
+      } else if (saved > 0) {
+        toast.warning(`Saved ${saved}, ${failed} failed${skipNote}.`);
+        setParsed(null);
+      } else {
+        toast.error(
+          "Nothing could be saved. Check browser console for details.",
+        );
+      }
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Failed to update profile."));
     } finally {
       setApplying(false);
     }
   };
 
+  if (!hasResume) return null;
+
   return (
-    <div className="space-y-4 rounded-2xl border border-primary-100 bg-primary-50/30 p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <Sparkles className="h-4 w-4 text-primary-600" />
+    <div className="space-y-4 rounded-2xl border border-indigo-200/80 bg-indigo-50/40 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+            <Sparkles className="h-4 w-4 text-indigo-600" />
             AI Resume Auto-Fill
           </h3>
-          <p className="text-xs text-slate-600">
-            Extract your headline, bio, skills, experience, education &amp;
-            projects from your PDF. Nothing is saved until you review and
-            confirm.
+          <p className="mt-0.5 text-xs text-slate-500">
+            Extract your headline, bio, skills, experience, education & projects
+            from your PDF. Nothing is saved until you review and confirm.
           </p>
         </div>
+
+        {!parsed && (
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => parseMutation.mutate()}
+            disabled={parseMutation.isPending}
+            className="cursor-pointer rounded-xl text-xs font-semibold"
+          >
+            {parseMutation.isPending ? (
+              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Wand2 className="mr-1.5 h-3.5 w-3.5" />
+            )}
+            {parseMutation.isPending ? "Parsing PDF..." : "Parse Resume"}
+          </Button>
+        )}
       </div>
 
-      {!parsed ? (
-        <div className="space-y-3">
-          <label className="flex cursor-pointer items-start gap-2 text-xs text-slate-600">
-            <input
-              type="checkbox"
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
-              className="mt-0.5 rounded border-slate-300"
-            />
-            <span>
-              I allow HireSphere AI to parse my uploaded resume PDF (contact PII
-              is redacted before AI analysis).
-            </span>
-          </label>
-
-          <Button
-            type="button"
-            size="sm"
-            disabled={!consent || parsing}
-            onClick={() => void handleParse()}
-            className="gap-2"
-          >
-            {parsing ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="h-4 w-4" />
-            )}
-            {parsing ? "Parsing resume..." : "Parse Resume for Auto-Fill"}
-          </Button>
-        </div>
-      ) : (
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
-              <ShieldCheck className="h-4 w-4" />
-              Parsed {parsed.fileName} ({parsed.piiRedactedCount} PII item(s)
-              redacted)
-            </span>
-            <button
-              type="button"
-              onClick={() => setParsed(null)}
-              className="cursor-pointer text-xs font-semibold text-slate-500 hover:text-slate-800"
-            >
-              Discard
-            </button>
-          </div>
-
-          <div className="space-y-2.5 text-xs text-slate-700">
-            <label className="flex items-start gap-2">
-              <input
-                type="checkbox"
-                checked={applyBasic}
-                onChange={(e) => setApplyBasic(e.target.checked)}
-                className="mt-0.5"
-              />
-              <div>
-                <p className="font-bold text-slate-900">Basic Info</p>
-                <p className="text-slate-500">
-                  {parsed.headline || "No headline"}{" "}
-                  {parsed.location ? `· ${parsed.location}` : ""}
-                </p>
-              </div>
-            </label>
-
-            {parsed.skills.length > 0 && (
-              <label className="flex items-start gap-2">
-                <input
-                  type="checkbox"
-                  checked={applySkills}
-                  onChange={(e) => setApplySkills(e.target.checked)}
-                  className="mt-0.5"
-                />
-                <div>
-                  <p className="font-bold text-slate-900">
-                    Skills ({parsed.skills.length})
-                  </p>
-                  <p className="text-slate-500">
-                    {parsed.skills.slice(0, 10).join(", ")}
-                    {parsed.skills.length > 10 ? "…" : ""}
-                  </p>
-                </div>
-              </label>
-            )}
-
-            {parsed.experiences.length > 0 && (
-              <label className="flex items-start gap-2">
-                <input
-                  type="checkbox"
-                  checked={applyExp}
-                  onChange={(e) => setApplyExp(e.target.checked)}
-                  className="mt-0.5"
-                />
-                <div>
-                  <p className="font-bold text-slate-900">
-                    Experience ({parsed.experiences.length})
-                  </p>
-                  <p className="text-slate-500">
-                    {parsed.experiences
-                      .map((e) => `${e.title} @ ${e.company}`)
-                      .join(" · ")}
-                  </p>
-                </div>
-              </label>
-            )}
-
-            {parsed.educations.length > 0 && (
-              <label className="flex items-start gap-2">
-                <input
-                  type="checkbox"
-                  checked={applyEdu}
-                  onChange={(e) => setApplyEdu(e.target.checked)}
-                  className="mt-0.5"
-                />
-                <div>
-                  <p className="font-bold text-slate-900">
-                    Education ({parsed.educations.length})
-                  </p>
-                  <p className="text-slate-500">
-                    {parsed.educations
-                      .map((e) => `${e.degree} — ${e.institution}`)
-                      .join(" · ")}
-                  </p>
-                </div>
-              </label>
-            )}
-
-            {parsed.projects.length > 0 && (
-              <label className="flex items-start gap-2">
-                <input
-                  type="checkbox"
-                  checked={applyProjects}
-                  onChange={(e) => setApplyProjects(e.target.checked)}
-                  className="mt-0.5"
-                />
-                <div>
-                  <p className="font-bold text-slate-900">
-                    Projects ({parsed.projects.length})
-                  </p>
-                  <p className="text-slate-500">
-                    {parsed.projects.map((p) => p.name).join(" · ")}
-                  </p>
-                </div>
-              </label>
-            )}
-          </div>
-
-          <Button
-            type="button"
-            size="sm"
-            disabled={applying}
-            onClick={() => void handleApply()}
-            className="gap-2"
-          >
-            {applying ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <CheckCircle2 className="h-4 w-4" />
-            )}
-            {applying ? "Saving to profile..." : "Apply Selected to Profile"}
-          </Button>
-        </div>
+      {parsed && (
+        <ResumeAutoFillPreview
+          parsed={parsed}
+          selected={selected}
+          applying={applying}
+          onToggle={handleToggle}
+          onApply={handleApply}
+          onDiscard={() => setParsed(null)}
+        />
       )}
     </div>
   );

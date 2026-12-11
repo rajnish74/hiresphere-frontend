@@ -21,6 +21,7 @@ import { ResumeAutoFillCard } from "./ResumeAutoFillCard";
 interface ResumeTabProps {
   initialResumeName?: string | null;
   onResumeChange?: (name: string | null) => void;
+  onProfileUpdated?: () => Promise<void> | void;
 }
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -28,6 +29,7 @@ const MAX_BYTES = 5 * 1024 * 1024;
 export const ResumeTab: React.FC<ResumeTabProps> = ({
   initialResumeName = null,
   onResumeChange,
+  onProfileUpdated,
 }) => {
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -336,7 +338,12 @@ export const ResumeTab: React.FC<ResumeTabProps> = ({
         </div>
       )}
 
-      {currentResume && <ResumeAutoFillCard />}
+      {currentResume && (
+        <ResumeAutoFillCard
+          hasResume={Boolean(currentResume)}
+          onApplied={onProfileUpdated}
+        />
+      )}
 
       <ConfirmationModal
         isOpen={confirmDelete}
