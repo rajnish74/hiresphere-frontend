@@ -28,6 +28,8 @@ export interface SalaryFilterParams {
   q?: string;
   location?: string;
   workMode?: string;
+  minExp?: number;
+  maxExp?: number;
 }
 
 export const formatLpa = (annualInr: number): string => {

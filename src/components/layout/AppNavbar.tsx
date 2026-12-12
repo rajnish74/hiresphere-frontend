@@ -6,6 +6,7 @@ import {
   Briefcase,
   Building2,
   ChevronDown,
+  Gift,
   IndianRupee,
   LayoutDashboard,
   LogOut,
@@ -49,6 +50,7 @@ const CANDIDATE_MENU: MenuItem[] = [
   { to: "/companies", label: "Browse Companies", icon: Building2 },
   { to: "/salary-insights", label: "Salary Insights", icon: IndianRupee },
   { to: "/assessments", label: "Skill Tests", icon: Award },
+  { to: "/referrals", label: "Referrals", icon: Gift },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 

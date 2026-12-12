@@ -134,6 +134,12 @@ const CareerCoachPage = page(
   "CareerCoachPage",
 );
 
+// Referrals
+const ReferralsPage = page(
+  () => import("./features/referrals/ReferralsPage"),
+  "ReferralsPage",
+);
+
 // Interview room
 const InterviewRoomPage = page(
   () => import("./features/interview-room/InterviewRoomPage"),
@@ -311,6 +317,7 @@ export default function App() {
                 <Route path="/mock-interview" element={<MockInterviewPage />} />
                 <Route path="/career-coach" element={<CareerCoachPage />} />
                 <Route path="/assessments" element={<SkillAssessmentsPage />} />
+                <Route path="/referrals" element={<ReferralsPage />} />
               </Route>
             </Route>
 
