@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from "react";
-import { Users } from "lucide-react";
+import React, { useState, useMemo, useEffect } from "react";
+import { ChevronLeft, ChevronRight, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/Card";
 import { recruiterService } from "@/services/recruiterService";
@@ -39,7 +39,9 @@ function exportAppsToCsv(list: EnrichedApplication[], filenamePrefix: string) {
     "Available From",
     "Applied Date",
   ];
+
   const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+
   const rows = list.map((app) => [
     esc(app.candidateName || app.applicantName || "Candidate"),
     esc(app.applicantEmail || ""),
@@ -54,9 +56,11 @@ function exportAppsToCsv(list: EnrichedApplication[], filenamePrefix: string) {
   const csvContent =
     "data:text/csv;charset=utf-8," +
     [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+
   const link = document.createElement("a");
   link.href = encodeURI(csvContent);
   link.download = `${filenamePrefix}_${new Date().toISOString().split("T")[0]}.csv`;
+
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -87,42 +91,67 @@ export const CompanyApplicationsTable: React.FC<
     name: string;
   } | null>(null);
 
+  // Pagination state
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
+
   const { uniqueJobTitles, jobCounts } = useMemo(() => {
     const counts: Record<string, number> = {};
     const titles: string[] = [];
+
     applications.forEach((app) => {
       const title = app.jobTitle || "Other";
       counts[title] = (counts[title] || 0) + 1;
+
       if (!titles.includes(title)) titles.push(title);
     });
+
     return { uniqueJobTitles: titles, jobCounts: counts };
   }, [applications]);
 
   const filteredApps = useMemo(() => {
     const query = searchTerm.toLowerCase();
+
     return applications.filter((app) => {
       const name = (app.candidateName || app.applicantName || "").toLowerCase();
+
       const headline = (
         app.candidateHeadline ||
         app.applicantEmail ||
         ""
       ).toLowerCase();
+
       const role = (app.jobTitle || "").toLowerCase();
+
       const matchesSearch =
         !query ||
         name.includes(query) ||
         headline.includes(query) ||
         role.includes(query);
+
       const matchesStatus =
         activeStatusTab === "ALL" || app.status === activeStatusTab;
+
       const matchesJob =
         selectedJobTitle === "ALL" || app.jobTitle === selectedJobTitle;
+
       return matchesSearch && matchesStatus && matchesJob;
     });
   }, [applications, searchTerm, activeStatusTab, selectedJobTitle]);
 
+  // Reset pagination whenever filters or page size change
+  useEffect(() => {
+    setPage(1);
+  }, [searchTerm, activeStatusTab, selectedJobTitle, pageSize]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredApps.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * pageSize;
+  const paginatedApps = filteredApps.slice(startIdx, startIdx + pageSize);
+
   const handleToggleSelect = (e: React.MouseEvent, id: number) => {
     e.stopPropagation();
+
     setSelectedCandidateIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
@@ -140,11 +169,14 @@ export const CompanyApplicationsTable: React.FC<
     const targets = filteredApps.filter(
       (a) => selectedCandidateIds.includes(a.id) && a.status === "APPLIED",
     );
+
     if (targets.length === 0) {
       toast.info("Selected candidates are already past the screening stage.");
       return;
     }
+
     setIsBulkProcessing(true);
+
     try {
       await Promise.all(
         targets.map((app) =>
@@ -154,6 +186,7 @@ export const CompanyApplicationsTable: React.FC<
           }),
         ),
       );
+
       toast.success(`Successfully shortlisted ${targets.length} candidates!`);
       setSelectedCandidateIds([]);
       onRefresh();
@@ -171,11 +204,14 @@ export const CompanyApplicationsTable: React.FC<
         a.status !== "HIRED" &&
         a.status !== "WITHDRAWN",
     );
+
     if (targets.length === 0) {
       toast.info("No active candidates selected to decline.");
       return;
     }
+
     setIsBulkProcessing(true);
+
     try {
       await Promise.all(
         targets.map((app) =>
@@ -185,6 +221,7 @@ export const CompanyApplicationsTable: React.FC<
           }),
         ),
       );
+
       toast.success(`Archived ${targets.length} applications.`);
       setSelectedCandidateIds([]);
       onRefresh();
@@ -201,10 +238,12 @@ export const CompanyApplicationsTable: React.FC<
   ) => {
     e.stopPropagation();
     setDownloadingId(app.id);
+
     try {
       const blob = await recruiterService.downloadCandidateResume(app.id);
       const pdfBlob = new Blob([blob], { type: "application/pdf" });
       const url = window.URL.createObjectURL(pdfBlob);
+
       setPreviewResume({
         url,
         name: app.candidateName || app.applicantName || "Candidate",
@@ -223,11 +262,13 @@ export const CompanyApplicationsTable: React.FC<
   ) => {
     e.stopPropagation();
     setUpdatingId(app.id);
+
     try {
       await recruiterService.changeApplicationStatus(app.id, {
         status: targetStatus,
         note: `Fast-tracked to ${targetStatus} via one-tap stream triage.`,
       });
+
       toast.success(`Application updated to ${targetStatus}`);
       onRefresh();
     } catch (err) {
@@ -256,6 +297,7 @@ export const CompanyApplicationsTable: React.FC<
               toast.error("No candidate rows match current filters to export.");
               return;
             }
+
             exportAppsToCsv(filteredApps, "HireSphere_Candidates");
             toast.success(`Exported ${filteredApps.length} candidates to CSV`);
           }}
@@ -288,8 +330,8 @@ export const CompanyApplicationsTable: React.FC<
             </thead>
 
             <tbody className="divide-y divide-slate-100">
-              {filteredApps.length > 0 ? (
-                filteredApps.map((app) => (
+              {paginatedApps.length > 0 ? (
+                paginatedApps.map((app) => (
                   <TriageTableRow
                     key={app.id}
                     app={app}
@@ -322,6 +364,70 @@ export const CompanyApplicationsTable: React.FC<
             </tbody>
           </table>
         </div>
+
+        {/* Pagination Footer */}
+        {filteredApps.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/50 px-5 py-3 text-xs text-slate-600">
+            <div className="flex items-center gap-3">
+              <span>
+                Showing{" "}
+                <strong className="text-slate-900">
+                  {startIdx + 1}–
+                  {Math.min(startIdx + pageSize, filteredApps.length)}
+                </strong>{" "}
+                of{" "}
+                <strong className="text-slate-900">
+                  {filteredApps.length}
+                </strong>
+              </span>
+
+              <div className="flex items-center gap-1">
+                <span className="text-[11px] text-slate-400">Per page:</span>
+
+                {[5, 10, 20].map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => setPageSize(size)}
+                    className={`cursor-pointer rounded-lg px-2 py-0.5 text-[11px] font-semibold transition-colors ${
+                      pageSize === size
+                        ? "bg-primary-600 text-white"
+                        : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
+                    }`}
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                Prev
+              </button>
+
+              <span className="text-[11px] font-semibold text-slate-500">
+                Page {safePage} of {totalPages}
+              </span>
+
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
       </Card>
 
       <BulkActionBar
@@ -332,7 +438,9 @@ export const CompanyApplicationsTable: React.FC<
           const selected = filteredApps.filter((a) =>
             selectedCandidateIds.includes(a.id),
           );
+
           if (selected.length === 0) return;
+
           exportAppsToCsv(selected, "HireSphere_Selected_Candidates");
           toast.success(
             `Exported ${selected.length} selected candidates to CSV`,
@@ -353,7 +461,9 @@ export const CompanyApplicationsTable: React.FC<
         blobUrl={previewResume?.url ?? null}
         candidateName={previewResume?.name ?? ""}
         onClose={() => {
-          if (previewResume?.url) window.URL.revokeObjectURL(previewResume.url);
+          if (previewResume?.url) {
+            window.URL.revokeObjectURL(previewResume.url);
+          }
           setPreviewResume(null);
         }}
       />

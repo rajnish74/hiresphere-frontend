@@ -4,12 +4,19 @@ import { Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { jobService } from "@/services/jobService";
+import { CustomDropdown } from "@/components/ui/CustomDropdown";
+import { recruiterService } from "@/services/recruiterService";
 import { referralService } from "@/services/referralService";
 import { getErrorMessage } from "@/lib/errors";
 
 interface Props {
   onCreated: () => void;
+}
+
+interface RecruiterJobOption {
+  id: number;
+  title: string;
+  location?: string | null;
 }
 
 export const ReferralCreateCard: React.FC<Props> = ({ onCreated }) => {
@@ -19,9 +26,10 @@ export const ReferralCreateCard: React.FC<Props> = ({ onCreated }) => {
   const [note, setNote] = useState("");
 
   const { data: jobs = [] } = useQuery({
-    queryKey: ["jobs", "referral-picker"],
-    queryFn: () => jobService.searchJobs({ size: 50 }),
-    select: (res) => res.data?.content ?? [],
+    queryKey: ["recruiter", "jobs", "referral-picker"],
+    queryFn: () => recruiterService.listJobs("PUBLISHED", 0, 50),
+    select: (res): RecruiterJobOption[] =>
+      res?.data?.content ?? res?.content ?? [],
   });
 
   const create = useMutation({
@@ -35,7 +43,7 @@ export const ReferralCreateCard: React.FC<Props> = ({ onCreated }) => {
     onSuccess: (item) => {
       const link = `${window.location.origin}/referrals?code=${item.referralCode}`;
       void navigator.clipboard?.writeText(link);
-      toast.success("Referral created & link copied!", {
+      toast.success("Referral created & invite link copied!", {
         description: `Code: ${item.referralCode}`,
       });
       setCandidateName("");
@@ -51,33 +59,37 @@ export const ReferralCreateCard: React.FC<Props> = ({ onCreated }) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!jobId || !candidateName.trim() || !candidateEmail.trim()) return;
+    if (!jobId) {
+      toast.error("Please select one of your published jobs");
+      return;
+    }
+    if (!candidateName.trim() || !candidateEmail.trim()) return;
     create.mutate();
   };
 
   return (
     <Card className="space-y-4 p-5 shadow-xs">
       <div>
-        <h2 className="text-sm font-bold text-slate-900">Refer a Friend</h2>
+        <h2 className="text-sm font-bold text-slate-900">
+          Create Official Referral
+        </h2>
         <p className="text-xs text-slate-500">
-          Pick an open role and generate a unique referral code to share.
+          Generate a single-use referral invite link for one of your company's
+          open roles.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-3">
-        <select
-          required
+        <CustomDropdown
           value={jobId}
-          onChange={(e) => setJobId(e.target.value)}
-          className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-800 focus:border-primary-500 focus:outline-none"
-        >
-          <option value="">Select a published job...</option>
-          {jobs.map((j) => (
-            <option key={j.id} value={j.id}>
-              {j.title} — {j.companyName}
-            </option>
-          ))}
-        </select>
+          onChange={setJobId}
+          placeholder="Select your company's published job..."
+          options={jobs.map((j) => ({
+            value: String(j.id),
+            label: j.title,
+            sublabel: j.location || undefined,
+          }))}
+        />
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <input
@@ -85,7 +97,7 @@ export const ReferralCreateCard: React.FC<Props> = ({ onCreated }) => {
             maxLength={100}
             value={candidateName}
             onChange={(e) => setCandidateName(e.target.value)}
-            placeholder="Friend's full name"
+            placeholder="Candidate full name"
             className="h-10 rounded-xl border border-slate-200 px-3 text-xs focus:border-primary-500 focus:outline-none"
           />
           <input
@@ -94,7 +106,7 @@ export const ReferralCreateCard: React.FC<Props> = ({ onCreated }) => {
             maxLength={150}
             value={candidateEmail}
             onChange={(e) => setCandidateEmail(e.target.value)}
-            placeholder="Friend's email"
+            placeholder="Candidate email"
             className="h-10 rounded-xl border border-slate-200 px-3 text-xs focus:border-primary-500 focus:outline-none"
           />
         </div>
@@ -104,7 +116,7 @@ export const ReferralCreateCard: React.FC<Props> = ({ onCreated }) => {
           maxLength={500}
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Optional note: why are they a great fit?"
+          placeholder="Recommendation note (e.g. Strong Java & microservices background)"
           className="w-full rounded-xl border border-slate-200 p-3 text-xs focus:border-primary-500 focus:outline-none"
         />
 

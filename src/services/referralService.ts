@@ -1,5 +1,7 @@
 import { apiClient } from "./apiClient";
 
+export type ReferralStatus = "INVITED" | "CLAIMED" | "HIRED";
+
 export interface ReferralItem {
   id: number;
   jobId: number;
@@ -9,17 +11,24 @@ export interface ReferralItem {
   candidateEmail: string;
   note?: string | null;
   referralCode: string;
-  status: "INVITED" | "CLAIMED" | "HIRED";
+  status: ReferralStatus;
   createdAt: string;
   claimedAt?: string | null;
 }
 
-export interface ReferralDashboard {
-  total: number;
-  invited: number;
-  claimed: number;
-  hired: number;
-  items: ReferralItem[];
+export interface CompanyReferralItem {
+  id: number;
+  jobId: number;
+  jobTitle: string;
+  referrerName: string;
+  referrerEmail: string;
+  candidateName: string;
+  candidateEmail: string;
+  note?: string | null;
+  referralCode: string;
+  status: ReferralStatus;
+  createdAt: string;
+  claimedAt?: string | null;
 }
 
 export interface ClaimReferralResult {
@@ -30,9 +39,10 @@ export interface ClaimReferralResult {
 }
 
 export const referralService = {
-  getMine: async (): Promise<ReferralDashboard> => {
-    const res = await apiClient.get("/referrals/me");
-    return res.data?.data ?? res.data;
+  getCompanyReferrals: async (): Promise<CompanyReferralItem[]> => {
+    const res = await apiClient.get("/referrals/company");
+    const data = res.data?.data ?? res.data;
+    return Array.isArray(data) ? data : [];
   },
 
   create: async (payload: {
@@ -42,6 +52,11 @@ export const referralService = {
     note?: string;
   }): Promise<ReferralItem> => {
     const res = await apiClient.post("/referrals", payload);
+    return res.data?.data ?? res.data;
+  },
+
+  markHired: async (id: number): Promise<CompanyReferralItem> => {
+    const res = await apiClient.patch(`/referrals/${id}/hire`);
     return res.data?.data ?? res.data;
   },
 

@@ -180,6 +180,12 @@ const RecruiterAnalyticsPage = page(
   "RecruiterAnalyticsPage",
 );
 
+// Recruiter Referrals
+const RecruiterReferralsPage = page(
+  () => import("./features/recruiter/pages/RecruiterReferralsPage"),
+  "RecruiterReferralsPage",
+);
+
 // Recruiter Webhooks
 const RecruiterWebhooksPage = lazy(
   () => import("./features/recruiter/pages/RecruiterWebhooksPage"),
@@ -377,6 +383,11 @@ export default function App() {
                 <Route
                   path="/recruiter/analytics"
                   element={<RecruiterAnalyticsPage />}
+                />
+
+                <Route
+                  path="/recruiter/referrals"
+                  element={<RecruiterReferralsPage />}
                 />
 
                 {/* Recruiter Webhooks */}

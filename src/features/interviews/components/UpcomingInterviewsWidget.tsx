@@ -30,8 +30,23 @@ export const UpcomingInterviewsWidget: React.FC<Props> = ({ role }) => {
       ? (recruiterQuery.data ?? [])
       : (candidateQuery.data ?? []);
 
+  const now = Date.now();
   const active = interviews
-    .filter((iv) => iv.status === "CONFIRMED" || iv.status === "PROPOSED")
+    .filter((iv) => {
+      if (iv.status === "CONFIRMED") {
+        const chosen = iv.slots.find((s) => s.selected);
+        // Hide confirmed interviews whose end time has already passed
+        return !chosen || new Date(chosen.endsAt).getTime() > now;
+      }
+      if (iv.status === "PROPOSED") {
+        // Keep proposed interviews only if at least one slot is still in the future
+        return (
+          iv.slots.length === 0 ||
+          iv.slots.some((s) => new Date(s.endsAt).getTime() > now)
+        );
+      }
+      return false;
+    })
     .slice(0, 3);
 
   if (active.length === 0) return null;
