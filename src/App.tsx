@@ -1,4 +1,5 @@
 import { lazy, Suspense, type ComponentType } from "react";
+
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Toaster } from "sonner";
 import { AuthProvider } from "./context/AuthContext";
@@ -16,6 +17,10 @@ import { AdminLayout } from "./components/layout/AdminLayout";
 import { OAuthCallbackPage } from "./features/auth/pages/OAuthCallbackPage";
 import { MaintenanceBanner } from "./components/common/MaintenanceBanner";
 import { AcceptTeamInvitePage } from "@/features/recruiter/pages/AcceptTeamInvitePage";
+
+// Onboarding pages
+import { RecruiterOnboardingPage } from "@/features/onboarding/RecruiterOnboardingPage";
+import { CandidateOnboardingPage } from "@/features/onboarding/CandidateOnboardingPage";
 
 /**
  * Route-level code splitting. Every page is its own chunk, so a candidate
@@ -306,6 +311,9 @@ export default function App() {
 
             {/* Candidate portal */}
             <Route element={<ProtectedRoute roles={["CANDIDATE"]} />}>
+              {/* Candidate Onboarding - without CandidateLayout */}
+              <Route path="/onboarding" element={<CandidateOnboardingPage />} />
+
               <Route element={<CandidateLayout />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
                 {/* <Route path="/jobs/:id/apply" element={<ApplyJobPage />} /> */}
@@ -336,6 +344,12 @@ export default function App() {
 
             {/* Recruiter / admin portal */}
             <Route element={<ProtectedRoute roles={["RECRUITER", "ADMIN"]} />}>
+              {/* Recruiter Onboarding - without RecruiterLayout */}
+              <Route
+                path="/recruiter/onboarding"
+                element={<RecruiterOnboardingPage />}
+              />
+
               <Route element={<RecruiterLayout />}>
                 <Route
                   path="/recruiter"
