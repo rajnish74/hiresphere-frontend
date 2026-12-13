@@ -13,18 +13,7 @@ import {
 } from "lucide-react";
 import type { OnboardingTask } from "@/services/onboardingService";
 import { OnboardingTaskStatusBadges } from "./OnboardingTaskStatusBadges";
-
-function getNotePlaceholder(task: OnboardingTask): string {
-  if (task.ownerType === "HR") {
-    if (task.category === "COMPLIANCE")
-      return "e.g., AuthBridge Ref #BGV-2026-441 · Cleared";
-    if (task.category === "IT_SETUP")
-      return "e.g., Email: name@acme.com · MacBook Air M3 · AWB #99281";
-    if (task.category === "ORIENTATION")
-      return "e.g., Dec 20, 10:00 AM · Buddy: Aman · meet.google.com/xyz";
-  }
-  return "Optional note...";
-}
+import { HrTaskDetailsForm } from "./HrTaskDetailsForm";
 
 interface OnboardingTaskRowProps {
   task: OnboardingTask;
@@ -67,16 +56,22 @@ export const OnboardingTaskRow: React.FC<OnboardingTaskRowProps> = ({
     task.requiresAttachment && task.reviewStatus === "CHANGES_REQUESTED";
   const checkboxInteractive =
     canToggle && !(canUpload && task.requiresAttachment);
+  const isHrTask = task.ownerType === "HR";
 
-  const handleToggle = () => {
+  const handlePrimaryClick = () => {
     if (!checkboxInteractive || busy) return;
     if (task.completed) {
       onToggle(task.id, false);
-    } else {
-      onToggle(task.id, true, note.trim() || undefined);
-      setNote("");
-      setNoteOpen(false);
+      return;
     }
+    // For HR tasks, open structured form instead of ticking empty
+    if (isHrTask) {
+      setNoteOpen(true);
+      return;
+    }
+    onToggle(task.id, true, note.trim() || undefined);
+    setNote("");
+    setNoteOpen(false);
   };
 
   const containerTone = task.completed
@@ -87,6 +82,10 @@ export const OnboardingTaskRow: React.FC<OnboardingTaskRowProps> = ({
         ? "border-indigo-200 bg-indigo-50/20"
         : "border-slate-200 bg-white";
 
+  const detailChips = task.completionNote
+    ? task.completionNote.split(" · ").filter(Boolean)
+    : [];
+
   return (
     <div
       className={`rounded-xl border p-3.5 transition-colors ${containerTone}`}
@@ -95,7 +94,7 @@ export const OnboardingTaskRow: React.FC<OnboardingTaskRowProps> = ({
         <button
           type="button"
           disabled={!checkboxInteractive || busy}
-          onClick={handleToggle}
+          onClick={handlePrimaryClick}
           className={`mt-0.5 shrink-0 transition-colors ${
             checkboxInteractive
               ? "cursor-pointer hover:text-indigo-600"
@@ -214,18 +213,24 @@ export const OnboardingTaskRow: React.FC<OnboardingTaskRowProps> = ({
               >
                 <MessageSquare className="h-3 w-3" />
                 {noteOpen
-                  ? "Hide details"
-                  : task.ownerType === "HR"
-                    ? "Complete with details"
+                  ? "Hide form"
+                  : isHrTask
+                    ? "Fill HR details & complete"
                     : "Add note & complete"}
               </button>
             )}
           </div>
 
-          {task.completionNote && (
-            <div className="mt-2 rounded-lg border border-slate-200/70 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700">
-              <span className="font-medium text-slate-500">Details:</span>{" "}
-              {task.completionNote}
+          {detailChips.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {detailChips.map((chip) => (
+                <span
+                  key={chip}
+                  className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-700"
+                >
+                  {chip}
+                </span>
+              ))}
             </div>
           )}
 
@@ -254,26 +259,39 @@ export const OnboardingTaskRow: React.FC<OnboardingTaskRowProps> = ({
             </div>
           )}
 
-          {noteOpen && !task.completed && checkboxInteractive && (
-            <div className="mt-2.5 flex items-center gap-2">
-              <input
-                type="text"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                placeholder={getNotePlaceholder(task)}
-                maxLength={500}
-                className="flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+          {noteOpen &&
+            !task.completed &&
+            checkboxInteractive &&
+            (isHrTask ? (
+              <HrTaskDetailsForm
+                task={task}
+                busy={busy}
+                onComplete={(formatted) => {
+                  onToggle(task.id, true, formatted);
+                  setNoteOpen(false);
+                }}
+                onCancel={() => setNoteOpen(false)}
               />
-              <button
-                type="button"
-                disabled={busy}
-                onClick={handleToggle}
-                className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-              >
-                Mark Done
-              </button>
-            </div>
-          )}
+            ) : (
+              <div className="mt-2.5 flex items-center gap-2">
+                <input
+                  type="text"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder="Optional note..."
+                  maxLength={500}
+                  className="flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={handlePrimaryClick}
+                  className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  Mark Done
+                </button>
+              </div>
+            ))}
         </div>
 
         {canDelete && onDelete && (
