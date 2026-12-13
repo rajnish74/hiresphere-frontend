@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   CheckCircle2,
   Circle,
@@ -6,6 +6,8 @@ import {
   Calendar,
   AlertTriangle,
   MessageSquare,
+  Upload,
+  FileText,
 } from "lucide-react";
 import type {
   OnboardingTask,
@@ -34,26 +36,43 @@ const CATEGORY_META: Record<TaskCategory, { label: string; badge: string }> = {
 interface OnboardingTaskRowProps {
   task: OnboardingTask;
   canToggle: boolean;
+  canUpload?: boolean;
   canDelete?: boolean;
   busy?: boolean;
   onToggle: (taskId: number, completed: boolean, note?: string) => void;
+  onUpload?: (taskId: number, file: File) => void;
+  onViewAttachment?: (taskId: number) => void;
   onDelete?: (taskId: number) => void;
 }
 
 export const OnboardingTaskRow: React.FC<OnboardingTaskRowProps> = ({
   task,
   canToggle,
+  canUpload = false,
   canDelete = false,
   busy = false,
   onToggle,
+  onUpload,
+  onViewAttachment,
   onDelete,
 }) => {
   const [noteOpen, setNoteOpen] = useState(false);
   const [note, setNote] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
   const meta = CATEGORY_META[task.category];
+
+  const needsProofFirst =
+    canUpload &&
+    task.requiresAttachment &&
+    !task.hasAttachment &&
+    !task.completed;
 
   const handlePrimaryClick = () => {
     if (!canToggle || busy) return;
+    if (needsProofFirst) {
+      fileRef.current?.click();
+      return;
+    }
     if (task.completed) {
       onToggle(task.id, false);
     } else {
@@ -79,11 +98,13 @@ export const OnboardingTaskRow: React.FC<OnboardingTaskRowProps> = ({
           disabled={!canToggle || busy}
           onClick={handlePrimaryClick}
           title={
-            canToggle
-              ? task.completed
-                ? "Mark incomplete"
-                : "Mark complete"
-              : "Managed by HR / IT"
+            needsProofFirst
+              ? "Upload required proof document to complete"
+              : canToggle
+                ? task.completed
+                  ? "Mark incomplete"
+                  : "Mark complete"
+                : "Managed by HR / IT"
           }
           className={`mt-0.5 shrink-0 transition-colors ${
             canToggle
@@ -117,6 +138,11 @@ export const OnboardingTaskRow: React.FC<OnboardingTaskRowProps> = ({
             <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
               {task.ownerType === "CANDIDATE" ? "Candidate" : "HR / IT"}
             </span>
+            {task.requiresAttachment && !task.hasAttachment && (
+              <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                Proof Required
+              </span>
+            )}
             {task.overdue && (
               <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-700">
                 <AlertTriangle className="h-3 w-3" /> Overdue
@@ -139,7 +165,43 @@ export const OnboardingTaskRow: React.FC<OnboardingTaskRowProps> = ({
                 Completed {new Date(task.completedAt).toLocaleDateString()}
               </span>
             )}
-            {canToggle && !task.completed && (
+            {canUpload && onUpload && (
+              <>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept=".pdf,.png,.jpg,.jpeg"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) onUpload(task.id, f);
+                    e.target.value = "";
+                  }}
+                />
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => fileRef.current?.click()}
+                  className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700 hover:bg-indigo-100"
+                >
+                  <Upload className="h-3 w-3" />
+                  {task.hasAttachment
+                    ? "Replace Proof"
+                    : "Upload Proof (PDF/IMG)"}
+                </button>
+              </>
+            )}
+            {task.hasAttachment && onViewAttachment && (
+              <button
+                type="button"
+                onClick={() => onViewAttachment(task.id)}
+                className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700 hover:bg-emerald-100"
+              >
+                <FileText className="h-3 w-3" />
+                View Proof: {task.attachmentFileName ?? "Document"}
+              </button>
+            )}
+            {canToggle && !task.completed && !needsProofFirst && (
               <button
                 type="button"
                 onClick={() => setNoteOpen((v) => !v)}
@@ -152,19 +214,19 @@ export const OnboardingTaskRow: React.FC<OnboardingTaskRowProps> = ({
           </div>
 
           {task.completionNote && (
-            <div className="mt-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700 border border-slate-200/70">
+            <div className="mt-2 rounded-lg border border-slate-200/70 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700">
               <span className="font-medium text-slate-500">Note:</span>{" "}
               {task.completionNote}
             </div>
           )}
 
-          {noteOpen && !task.completed && canToggle && (
+          {noteOpen && !task.completed && canToggle && !needsProofFirst && (
             <div className="mt-2.5 flex items-center gap-2">
               <input
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Optional note (e.g., Uploaded PAN & Aadhaar)..."
+                placeholder="Optional note..."
                 maxLength={500}
                 className="flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
               />

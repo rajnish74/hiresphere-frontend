@@ -311,10 +311,13 @@ export default function App() {
 
             {/* Candidate portal */}
             <Route element={<ProtectedRoute roles={["CANDIDATE"]} />}>
-              {/* Candidate Onboarding - without CandidateLayout */}
-              <Route path="/onboarding" element={<CandidateOnboardingPage />} />
-
               <Route element={<CandidateLayout />}>
+                {/* Candidate Onboarding */}
+                <Route
+                  path="/onboarding"
+                  element={<CandidateOnboardingPage />}
+                />
+
                 <Route path="/dashboard" element={<DashboardPage />} />
                 {/* <Route path="/jobs/:id/apply" element={<ApplyJobPage />} /> */}
                 <Route path="/applications" element={<MyApplicationsPage />} />
@@ -344,13 +347,13 @@ export default function App() {
 
             {/* Recruiter / admin portal */}
             <Route element={<ProtectedRoute roles={["RECRUITER", "ADMIN"]} />}>
-              {/* Recruiter Onboarding - without RecruiterLayout */}
-              <Route
-                path="/recruiter/onboarding"
-                element={<RecruiterOnboardingPage />}
-              />
-
               <Route element={<RecruiterLayout />}>
+                {/* Recruiter Onboarding */}
+                <Route
+                  path="/recruiter/onboarding"
+                  element={<RecruiterOnboardingPage />}
+                />
+
                 <Route
                   path="/recruiter"
                   element={<Navigate to="/recruiter/dashboard" replace />}

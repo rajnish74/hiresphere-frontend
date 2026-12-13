@@ -21,6 +21,9 @@ export interface OnboardingTask {
   overdue: boolean;
   completedAt: string | null;
   completionNote: string | null;
+  requiresAttachment: boolean;
+  hasAttachment: boolean;
+  attachmentFileName: string | null;
 }
 
 export interface OnboardingPlan {
@@ -58,6 +61,7 @@ export interface AddTaskPayload {
   category: TaskCategory;
   ownerType: TaskOwner;
   dueDate?: string | null;
+  requiresAttachment?: boolean;
 }
 
 interface Envelope<T> {
@@ -143,5 +147,35 @@ export const onboardingService = {
       { completed, completionNote },
     );
     return res.data.data;
+  },
+
+  async uploadTaskAttachment(
+    planId: number,
+    taskId: number,
+    file: File,
+  ): Promise<OnboardingPlan> {
+    const form = new FormData();
+    form.append("file", file);
+    const res = await apiClient.post<Envelope<OnboardingPlan>>(
+      `/candidate/onboarding/${planId}/tasks/${taskId}/attachment`,
+      form,
+      { headers: { "Content-Type": "multipart/form-data" } },
+    );
+    return res.data.data;
+  },
+
+  async openTaskAttachment(
+    role: "recruiter" | "candidate",
+    planId: number,
+    taskId: number,
+  ): Promise<void> {
+    const res = await apiClient.get(
+      `/${role}/onboarding/${planId}/tasks/${taskId}/attachment`,
+      {
+        responseType: "blob",
+      },
+    );
+    const url = URL.createObjectURL(res.data as Blob);
+    window.open(url, "_blank", "noopener,noreferrer");
   },
 };

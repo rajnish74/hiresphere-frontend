@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   ClipboardCheck,
   Calendar,
@@ -7,6 +7,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   onboardingService,
   type OnboardingPlan,
@@ -14,29 +15,27 @@ import {
 import { OnboardingTaskRow } from "./OnboardingTaskRow";
 
 export const CandidateOnboardingPage: React.FC = () => {
-  const [plans, setPlans] = useState<OnboardingPlan[]>([]);
+  const queryClient = useQueryClient();
+
   const [selectedPlanId, setSelectedPlanId] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    const load = async () => {
-      try {
-        setLoading(true);
-        const data = await onboardingService.listCandidatePlans();
-        setPlans(data);
-        if (data.length > 0) setSelectedPlanId(data[0].id);
-      } catch {
-        toast.error("Failed to load onboarding checklist");
-      } finally {
-        setLoading(false);
-      }
-    };
-    void load();
-  }, []);
+  const { data: plans = [], isLoading: loading } = useQuery({
+    queryKey: ["candidate", "onboarding"],
+    queryFn: onboardingService.listCandidatePlans,
+    refetchInterval: 5000,
+    refetchOnWindowFocus: true,
+  });
 
   const activePlan =
     plans.find((p) => p.id === selectedPlanId) ?? plans[0] ?? null;
+
+  const replacePlan = (updated: OnboardingPlan) => {
+    queryClient.setQueryData<OnboardingPlan[]>(
+      ["candidate", "onboarding"],
+      (prev = []) => prev.map((p) => (p.id === updated.id ? updated : p)),
+    );
+  };
 
   const handleToggle = async (
     taskId: number,
@@ -44,20 +43,46 @@ export const CandidateOnboardingPage: React.FC = () => {
     note?: string,
   ) => {
     if (!activePlan) return;
+
     try {
       setBusy(true);
+
       const updated = await onboardingService.toggleTaskAsCandidate(
         activePlan.id,
         taskId,
         completed,
         note,
       );
-      setPlans((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+
+      replacePlan(updated);
+
       toast.success(
         completed ? "Task marked complete!" : "Task marked incomplete",
       );
     } catch {
       toast.error("Could not update task");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleUpload = async (taskId: number, file: File) => {
+    if (!activePlan) return;
+
+    try {
+      setBusy(true);
+
+      const updated = await onboardingService.uploadTaskAttachment(
+        activePlan.id,
+        taskId,
+        file,
+      );
+
+      replacePlan(updated);
+
+      toast.success("Document uploaded & task completed!");
+    } catch {
+      toast.error("Could not upload document");
     } finally {
       setBusy(false);
     }
@@ -89,6 +114,7 @@ export const CandidateOnboardingPage: React.FC = () => {
   }
 
   const myTasks = activePlan.tasks.filter((t) => t.ownerType === "CANDIDATE");
+
   const hrTasks = activePlan.tasks.filter((t) => t.ownerType === "HR");
 
   return (
@@ -130,16 +156,20 @@ export const CandidateOnboardingPage: React.FC = () => {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-indigo-600">
-              <Building2 className="h-3.5 w-3.5" /> {activePlan.companyName}
+              <Building2 className="h-3.5 w-3.5" />
+              {activePlan.companyName}
             </div>
+
             <h2 className="mt-1 text-xl font-bold text-slate-900">
               {activePlan.jobTitle}
             </h2>
+
             {activePlan.welcomeNote && (
               <p className="mt-2 max-w-2xl text-sm text-slate-700">
                 {activePlan.welcomeNote}
               </p>
             )}
+
             {activePlan.startDate && (
               <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-700 border border-slate-200">
                 <Calendar className="h-3.5 w-3.5 text-indigo-600" />
@@ -175,14 +205,24 @@ export const CandidateOnboardingPage: React.FC = () => {
           Your Action Items ({myTasks.filter((t) => t.completed).length}/
           {myTasks.length})
         </h3>
+
         <div className="space-y-2.5">
           {myTasks.map((task) => (
             <OnboardingTaskRow
               key={task.id}
               task={task}
               canToggle
+              canUpload
               busy={busy}
               onToggle={(id, done, note) => void handleToggle(id, done, note)}
+              onUpload={(id, file) => void handleUpload(id, file)}
+              onViewAttachment={(id) =>
+                void onboardingService.openTaskAttachment(
+                  "candidate",
+                  activePlan.id,
+                  id,
+                )
+              }
             />
           ))}
         </div>
@@ -195,6 +235,7 @@ export const CandidateOnboardingPage: React.FC = () => {
             HR & IT Setup Progress ({hrTasks.filter((t) => t.completed).length}/
             {hrTasks.length})
           </h3>
+
           <div className="space-y-2.5">
             {hrTasks.map((task) => (
               <OnboardingTaskRow
