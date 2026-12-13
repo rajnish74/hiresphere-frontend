@@ -7,6 +7,11 @@ export type TaskCategory =
   | "COMPLIANCE"
   | "ORIENTATION";
 export type TaskOwner = "CANDIDATE" | "HR";
+export type TaskReviewStatus =
+  | "PENDING"
+  | "SUBMITTED"
+  | "VERIFIED"
+  | "CHANGES_REQUESTED";
 
 export interface OnboardingTask {
   id: number;
@@ -17,13 +22,15 @@ export interface OnboardingTask {
   ownerType: TaskOwner;
   dueDate: string | null;
   sortOrder: number;
+  requiresAttachment: boolean;
+  hasAttachment: boolean;
+  attachmentFileName: string | null;
+  reviewStatus: TaskReviewStatus;
+  reviewNote: string | null;
   completed: boolean;
   overdue: boolean;
   completedAt: string | null;
   completionNote: string | null;
-  requiresAttachment: boolean;
-  hasAttachment: boolean;
-  attachmentFileName: string | null;
 }
 
 export interface OnboardingPlan {
@@ -129,6 +136,19 @@ export const onboardingService = {
     return res.data.data;
   },
 
+  async reviewTask(
+    planId: number,
+    taskId: number,
+    approved: boolean,
+    reviewNote?: string,
+  ): Promise<OnboardingPlan> {
+    const res = await apiClient.post<Envelope<OnboardingPlan>>(
+      `/recruiter/onboarding/${planId}/tasks/${taskId}/review`,
+      { approved, reviewNote },
+    );
+    return res.data.data;
+  },
+
   async listCandidatePlans(): Promise<OnboardingPlan[]> {
     const res = await apiClient.get<Envelope<OnboardingPlan[]>>(
       "/candidate/onboarding",
@@ -177,5 +197,6 @@ export const onboardingService = {
     );
     const url = URL.createObjectURL(res.data as Blob);
     window.open(url, "_blank", "noopener,noreferrer");
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   },
 };

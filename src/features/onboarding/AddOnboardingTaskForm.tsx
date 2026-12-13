@@ -44,6 +44,7 @@ export const AddOnboardingTaskForm: React.FC<AddOnboardingTaskFormProps> = ({
   const [category, setCategory] = useState<TaskCategory>("DOCUMENTS");
   const [ownerType, setOwnerType] = useState<TaskOwner>("CANDIDATE");
   const [dueDate, setDueDate] = useState("");
+  const [requiresAttachment, setRequiresAttachment] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,16 +55,19 @@ export const AddOnboardingTaskForm: React.FC<AddOnboardingTaskFormProps> = ({
       category,
       ownerType,
       dueDate: dueDate || null,
+      requiresAttachment:
+        ownerType === "CANDIDATE" ? requiresAttachment : false,
     });
     setTitle("");
     setDescription("");
     setDueDate("");
+    setRequiresAttachment(false);
   };
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3"
+      className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
     >
       <div className="text-xs font-semibold uppercase tracking-wide text-slate-600">
         Add Custom Onboarding Task
@@ -113,7 +117,21 @@ export const AddOnboardingTaskForm: React.FC<AddOnboardingTaskFormProps> = ({
         />
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {ownerType === "CANDIDATE" ? (
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-700">
+            <input
+              type="checkbox"
+              checked={requiresAttachment}
+              onChange={(e) => setRequiresAttachment(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            />
+            Require candidate to upload a proof document (PDF/IMG)
+          </label>
+        ) : (
+          <span />
+        )}
+
         <button
           type="submit"
           disabled={busy || !title.trim()}

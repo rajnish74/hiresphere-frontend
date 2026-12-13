@@ -14,7 +14,6 @@ import { OnboardingPlanDetailPanel } from "./OnboardingPlanDetailPanel";
 
 export const RecruiterOnboardingPage: React.FC = () => {
   const queryClient = useQueryClient();
-
   const [selectedAppId, setSelectedAppId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -46,14 +45,9 @@ export const RecruiterOnboardingPage: React.FC = () => {
   ) => {
     try {
       setBusy(true);
-
       const updated = await fn();
-
       replacePlan(updated);
-
-      if (successMsg) {
-        toast.success(successMsg);
-      }
+      if (successMsg) toast.success(successMsg);
     } catch {
       toast.error("Action failed. Please try again.");
     } finally {
@@ -68,7 +62,6 @@ export const RecruiterOnboardingPage: React.FC = () => {
           <ClipboardCheck className="h-6 w-6 text-indigo-600" />
           Post-Hire Onboarding
         </h1>
-
         <p className="mt-1 text-sm text-slate-600">
           Track Day-1 readiness, documents, BGV, and IT setup for every hired
           candidate.
@@ -84,11 +77,9 @@ export const RecruiterOnboardingPage: React.FC = () => {
       ) : rows.length === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
           <Sparkles className="mx-auto h-8 w-8 text-slate-300" />
-
           <p className="mt-2 text-sm font-medium text-slate-700">
             No hired candidates yet
           </p>
-
           <p className="mt-1 text-xs text-slate-500">
             Once a candidate accepts an offer or is marked HIRED, their
             onboarding checklist appears here automatically.
@@ -104,7 +95,6 @@ export const RecruiterOnboardingPage: React.FC = () => {
               onSelect={setSelectedAppId}
               onStart={(appId) => {
                 setSelectedAppId(appId);
-
                 void runMutation(
                   () => onboardingService.startOnboarding(appId),
                   "Onboarding checklist started with 6 default tasks",
@@ -142,6 +132,20 @@ export const RecruiterOnboardingPage: React.FC = () => {
                       done,
                       note,
                     ),
+                  )
+                }
+                onReviewTask={(planId, taskId, approved, reviewNote) =>
+                  void runMutation(
+                    () =>
+                      onboardingService.reviewTask(
+                        planId,
+                        taskId,
+                        approved,
+                        reviewNote,
+                      ),
+                    approved
+                      ? "Document verified & locked!"
+                      : "Re-upload requested from candidate",
                   )
                 }
                 onAddTask={(planId, payload: AddTaskPayload) =>
