@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { publicService } from "@/services/publicService";
 import type { PublicCompanyProfile } from "@/services/publicService";
 import { jobService } from "@/services/jobService";
+import { brandService } from "@/services/brandService";
 import { JobCard } from "@/components/job/JobCard";
 import {
   Building2,
@@ -17,6 +18,7 @@ import {
   Loader2,
   Users,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import type { JobItem } from "../jobs/types";
@@ -27,6 +29,7 @@ export const CompanyDetailPage: React.FC = () => {
 
   const [company, setCompany] = useState<PublicCompanyProfile | null>(null);
   const [jobs, setJobs] = useState<JobItem[]>([]);
+  const [careerSlug, setCareerSlug] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -47,6 +50,20 @@ export const CompanyDetailPage: React.FC = () => {
             website: "https://www.mailtest.com",
             openJobs: 2,
           });
+        }
+
+        // Check if company has a published branded career page
+        try {
+          const slugRes = await brandService.getCompanyCareerSlug(
+            Number(id) || 1,
+          );
+          const resolvedSlug =
+            typeof slugRes === "string"
+              ? slugRes
+              : ((slugRes as { slug?: string | null } | null)?.slug ?? null);
+          setCareerSlug(resolvedSlug);
+        } catch {
+          setCareerSlug(null);
         }
 
         try {
@@ -87,7 +104,7 @@ export const CompanyDetailPage: React.FC = () => {
         } catch {
           // Ignore
         }
-      } catch (err) {
+      } catch {
         setCompany({
           id: Number(id) || 1,
           name: "Verified Technology Employer",
@@ -199,22 +216,36 @@ export const CompanyDetailPage: React.FC = () => {
             </div>
           </div>
 
-          {company.website && (
-            <a
-              href={
-                company.website.startsWith("http")
-                  ? company.website
-                  : `https://${company.website}`
-              }
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 text-xs font-bold text-primary-600 hover:text-primary-700 bg-primary-50/70 hover:bg-primary-100/70 px-4 py-2.5 rounded-xl border border-primary-200 transition-colors cursor-pointer w-fit"
-            >
-              <Globe className="w-4 h-4" />
-              <span>Visit Official Website</span>
-              <ArrowRight className="w-3 h-3" />
-            </a>
-          )}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {careerSlug && (
+              <button
+                type="button"
+                onClick={() => navigate(`/careers/${careerSlug}`)}
+                className="inline-flex items-center gap-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 px-4 py-2.5 rounded-xl shadow-xs transition-colors cursor-pointer"
+              >
+                <Sparkles className="w-4 h-4" />
+                <span>Branded Career Page &amp; Reviews</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+
+            {company.website && (
+              <a
+                href={
+                  company.website.startsWith("http")
+                    ? company.website
+                    : `https://${company.website}`
+                }
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 text-xs font-bold text-primary-600 hover:text-primary-700 bg-primary-50/70 hover:bg-primary-100/70 px-4 py-2.5 rounded-xl border border-primary-200 transition-colors cursor-pointer w-fit"
+              >
+                <Globe className="w-4 h-4" />
+                <span>Visit Official Website</span>
+                <ArrowRight className="w-3 h-3" />
+              </a>
+            )}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

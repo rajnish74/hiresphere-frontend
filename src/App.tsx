@@ -39,13 +39,26 @@ const LandingPage = page(
   () => import("./features/landing/pages/LandingPage"),
   "LandingPage",
 );
+
 const WhyHireSpherePage = page(
   () => import("./features/landing/pages/WhyHireSpherePage"),
   "WhyHireSpherePage",
 );
+
 const AboutUsPage = page(
   () => import("./features/landing/pages/AboutUsPage"),
   "AboutUsPage",
+);
+
+// Brand / Career Pages
+const RecruiterCareerPageBuilder = page(
+  () => import("./features/brand/RecruiterCareerPageBuilder"),
+  "RecruiterCareerPageBuilder",
+);
+
+const PublicCareerPage = page(
+  () => import("./features/brand/PublicCareerPage"),
+  "PublicCareerPage",
 );
 
 // Salary Insights
@@ -59,10 +72,12 @@ const LoginPage = page(
   () => import("./features/auth/pages/LoginPage"),
   "LoginPage",
 );
+
 const RegisterPage = page(
   () => import("./features/auth/pages/RegisterPage"),
   "RegisterPage",
 );
+
 const VerifyEmailPage = page(
   () => import("./features/auth/pages/VerifyEmailPage"),
   "VerifyEmailPage",
@@ -72,6 +87,7 @@ const ForgotPasswordPage = page(
   () => import("./features/auth/pages/ForgotPasswordPage"),
   "ForgotPasswordPage",
 );
+
 const ResetPasswordPage = page(
   () => import("./features/auth/pages/ResetPasswordPage"),
   "ResetPasswordPage",
@@ -82,14 +98,17 @@ const JobListingPage = page(
   () => import("./features/jobs/JobListingPage"),
   "JobListingPage",
 );
+
 const JobDetailPage = page(
   () => import("./features/jobs/JobDetailPage"),
   "JobDetailPage",
 );
+
 const CompaniesPage = page(
   () => import("./features/company/CompaniesPage"),
   "CompaniesPage",
 );
+
 const CompanyDetailPage = page(
   () => import("./features/company/CompanyDetailPage"),
   "CompanyDetailPage",
@@ -100,34 +119,42 @@ const DashboardPage = page(
   () => import("./features/candidate/DashboardPage"),
   "DashboardPage",
 );
+
 const ApplyJobPage = page(
   () => import("./features/jobs/ApplyJobPage"),
   "ApplyJobPage",
 );
+
 const MyApplicationsPage = page(
   () => import("./features/candidate/MyApplicationsPage"),
   "MyApplicationsPage",
 );
+
 const SavedJobsPage = page(
   () => import("./features/candidate/SavedJobsPage"),
   "SavedJobsPage",
 );
+
 const CandidateProfilePage = page(
   () => import("./features/candidate/CandidateProfilePage"),
   "CandidateProfilePage",
 );
+
 const SettingsPage = page(
   () => import("./features/settings/SettingsPage"),
   "SettingsPage",
 );
+
 const ResumeBuilderPage = page(
   () => import("./features/resume-builder/ResumeBuilderPage"),
   "ResumeBuilderPage",
 );
+
 const MockInterviewPage = page(
   () => import("./features/mock-interview/MockInterviewPage"),
   "MockInterviewPage",
 );
+
 const SkillAssessmentsPage = page(
   () => import("./features/assessments/SkillAssessmentsPage"),
   "SkillAssessmentsPage",
@@ -156,30 +183,37 @@ const RecruiterDashboardPage = page(
   () => import("./features/recruiter/pages/RecruiterDashboardPage"),
   "RecruiterDashboardPage",
 );
+
 const ManageJobsPage = page(
   () => import("./features/recruiter/pages/ManageJobsPage"),
   "ManageJobsPage",
 );
+
 const PostJobPage = page(
   () => import("./features/recruiter/pages/PostJobPage"),
   "PostJobPage",
 );
+
 const CandidatePipelinePage = page(
   () => import("./features/recruiter/pages/CandidatePipelinePage"),
   "CandidatePipelinePage",
 );
+
 const RecruiterCompanyPage = page(
   () => import("./features/recruiter/pages/RecruiterCompanyPage"),
   "RecruiterCompanyPage",
 );
+
 const AllCandidatesPage = page(
   () => import("./features/recruiter/pages/AllCandidatesPage"),
   "AllCandidatesPage",
 );
+
 const RecruiterInterviewsPage = page(
   () => import("./features/recruiter/pages/RecruiterInterviewsPage"),
   "RecruiterInterviewsPage",
 );
+
 const RecruiterAnalyticsPage = page(
   () => import("./features/recruiter/pages/RecruiterAnalyticsPage"),
   "RecruiterAnalyticsPage",
@@ -201,34 +235,42 @@ const AdminDashboardPage = page(
   () => import("./features/admin/pages/AdminDashboardPage"),
   "AdminDashboardPage",
 );
+
 const AdminCompaniesPage = page(
   () => import("./features/admin/pages/AdminCompaniesPage"),
   "AdminCompaniesPage",
 );
+
 const AdminJobReportsPage = page(
   () => import("./features/admin/pages/AdminJobReportsPage"),
   "AdminJobReportsPage",
 );
+
 const AdminUsersPage = page(
   () => import("./features/admin/pages/AdminUsersPage"),
   "AdminUsersPage",
 );
+
 const AdminJobsPage = page(
   () => import("./features/admin/pages/AdminJobsPage"),
   "AdminJobsPage",
 );
+
 const AdminApplicationsPage = page(
   () => import("./features/admin/pages/AdminApplicationsPage"),
   "AdminApplicationsPage",
 );
+
 const AdminAiPage = page(
   () => import("./features/admin/pages/AdminAiPage"),
   "AdminAiPage",
 );
+
 const AdminAuditLogsPage = page(
   () => import("./features/admin/pages/AdminAuditLogsPage"),
   "AdminAuditLogsPage",
 );
+
 const AdminEmailLogsPage = page(
   () => import("./features/admin/pages/AdminEmailLogsPage"),
   "AdminEmailLogsPage",
@@ -236,14 +278,17 @@ const AdminEmailLogsPage = page(
 
 // Misc
 const NotFoundPage = page(() => import("./pages/NotFoundPage"), "NotFoundPage");
+
 const RecruiterApplicationRedirect = page(
   () => import("./pages/RecruiterApplicationRedirect"),
   "RecruiterApplicationRedirect",
 );
+
 const RecruiterJobRedirect = page(
   () => import("./pages/RecruiterApplicationRedirect"),
   "RecruiterJobRedirect",
 );
+
 const CandidateApplicationRedirect = page(
   () => import("./pages/RecruiterApplicationRedirect"),
   "CandidateApplicationRedirect",
@@ -279,21 +324,30 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/verify-email" element={<VerifyEmailPage />} />
+
             <Route
               path="/oauth/callback/:provider"
               element={<OAuthCallbackPage />}
             />
+
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+
             <Route path="/reset-password" element={<ResetPasswordPage />} />
 
             {/* Public jobs, companies and platform pages */}
             <Route element={<PublicLayout />}>
               <Route path="/jobs" element={<JobListingPage />} />
               <Route path="/jobs/:id" element={<JobDetailPage />} />
+
               <Route path="/companies" element={<CompaniesPage />} />
               <Route path="/companies/:id" element={<CompanyDetailPage />} />
+
               <Route path="/why-hiresphere" element={<WhyHireSpherePage />} />
+
               <Route path="/about" element={<AboutUsPage />} />
+
+              {/* Public Career Page - No login required */}
+              <Route path="/careers/:slug" element={<PublicCareerPage />} />
 
               {/* Salary Insights */}
               <Route path="/salary-insights" element={<SalaryInsightsPage />} />
@@ -319,7 +373,9 @@ export default function App() {
                 />
 
                 <Route path="/dashboard" element={<DashboardPage />} />
+
                 {/* <Route path="/jobs/:id/apply" element={<ApplyJobPage />} /> */}
+
                 <Route path="/applications" element={<MyApplicationsPage />} />
 
                 <Route
@@ -330,10 +386,15 @@ export default function App() {
                 <Route path="/saved-jobs" element={<SavedJobsPage />} />
                 <Route path="/profile" element={<CandidateProfilePage />} />
                 <Route path="/settings" element={<SettingsPage />} />
+
                 <Route path="/resume-builder" element={<ResumeBuilderPage />} />
+
                 <Route path="/mock-interview" element={<MockInterviewPage />} />
+
                 <Route path="/career-coach" element={<CareerCoachPage />} />
+
                 <Route path="/assessments" element={<SkillAssessmentsPage />} />
+
                 <Route path="/referrals" element={<ReferralsPage />} />
               </Route>
             </Route>
@@ -354,6 +415,12 @@ export default function App() {
                   element={<RecruiterOnboardingPage />}
                 />
 
+                {/* Recruiter Career Page Builder */}
+                <Route
+                  path="/recruiter/career-page"
+                  element={<RecruiterCareerPageBuilder />}
+                />
+
                 <Route
                   path="/recruiter"
                   element={<Navigate to="/recruiter/dashboard" replace />}
@@ -365,6 +432,7 @@ export default function App() {
                 />
 
                 <Route path="/recruiter/jobs" element={<ManageJobsPage />} />
+
                 <Route path="/recruiter/jobs/new" element={<PostJobPage />} />
 
                 <Route
@@ -451,6 +519,7 @@ export default function App() {
                 />
 
                 <Route path="/admin/users" element={<AdminUsersPage />} />
+
                 <Route path="/admin/jobs" element={<AdminJobsPage />} />
 
                 <Route
