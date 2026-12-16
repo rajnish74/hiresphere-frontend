@@ -27,6 +27,7 @@ import type {
 } from "../../types";
 import { RecruiterCandidateSkillGraphCard } from "@/features/skill-graph/RecruiterCandidateSkillGraphCard";
 import { RecruiterWorkSampleCard } from "@/services/components/RecruiterWorkSampleCard";
+import { RecruiterBehavioralCard } from "@/features/behavioral/components/RecruiterBehavioralCard";
 
 interface CandidateDetailDrawerProps {
   applicationId: number | null;
@@ -221,6 +222,7 @@ export const CandidateDetailDrawer: React.FC<CandidateDetailDrawerProps> = ({
                   applicationStatus={details.status}
                 />
                 <RecruiterWorkSampleCard applicationId={details.id} />
+                <RecruiterBehavioralCard applicationId={details.id} />
               </div>
             )}
 

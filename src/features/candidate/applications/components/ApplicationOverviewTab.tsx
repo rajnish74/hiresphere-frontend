@@ -9,6 +9,7 @@ import { StatusPill } from "./StatusPill";
 import { CandidateOfferCard } from "../../components/CandidateOfferCard";
 import { CandidateRejectionFeedbackCard } from "../../components/CandidateRejectionFeedbackCard";
 import { CandidateWorkSampleCard } from "@/services/components/CandidateWorkSampleCard";
+import { CandidateBehavioralCard } from "@/features/behavioral/components/CandidateBehavioralCard";
 
 interface Props {
   detail: ApplicationDetailDTO;
@@ -63,6 +64,7 @@ export const ApplicationOverviewTab: React.FC<Props> = ({ detail: d }) => {
 
       <CandidateScreeningCard key={`oa-${d.id}`} applicationId={d.id} />
       <CandidateWorkSampleCard key={`ws-${d.id}`} applicationId={d.id} />
+      <CandidateBehavioralCard key={`beh-${d.id}`} applicationId={d.id} />
       <CandidateInterviewCard key={`iv-${d.id}`} applicationId={d.id} />
 
       <section>
