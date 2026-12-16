@@ -2,6 +2,7 @@ import React from "react";
 import { RotateCcw, Trophy } from "lucide-react";
 import type { MockSession } from "./MockInterviewRoom";
 import { QuestionVideoReplay } from "./QuestionVideoReplay";
+import { MockDeliveryAnalyticsCard } from "./MockDeliveryAnalyticsCard";
 
 interface MockInterviewScorecardProps {
   session: MockSession;
@@ -71,6 +72,8 @@ export const MockInterviewScorecard: React.FC<MockInterviewScorecardProps> = ({
         </p>
       )}
     </div>
+
+    <MockDeliveryAnalyticsCard sessionId={session.id} />
 
     {/* Question-by-Question Breakdown + Video Replay */}
     <div className="space-y-4">
