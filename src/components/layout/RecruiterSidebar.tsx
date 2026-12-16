@@ -20,6 +20,7 @@ import {
   Gift,
   ClipboardCheck,
   Globe,
+  Send,
 } from "lucide-react";
 import { HireSphereLogo } from "../common/HireSphereLogo";
 
@@ -91,6 +92,7 @@ const recruiterMenuItems = [
     path: "/recruiter/career-page",
     interviewerAllowed: false,
   },
+  { label: "Outreach", path: "/recruiter/outreach", icon: Send },
   {
     label: "Settings",
     icon: Settings,

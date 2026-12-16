@@ -225,6 +225,12 @@ const RecruiterReferralsPage = page(
   "RecruiterReferralsPage",
 );
 
+// Recruiter Outreach
+const RecruiterOutreachPage = page(
+  () => import("./features/outreach/RecruiterOutreachPage"),
+  "RecruiterOutreachPage",
+);
+
 // Recruiter Webhooks
 const RecruiterWebhooksPage = lazy(
   () => import("./features/recruiter/pages/RecruiterWebhooksPage"),
@@ -340,6 +346,7 @@ export default function App() {
               <Route path="/jobs/:id" element={<JobDetailPage />} />
 
               <Route path="/companies" element={<CompaniesPage />} />
+
               <Route path="/companies/:id" element={<CompanyDetailPage />} />
 
               <Route path="/why-hiresphere" element={<WhyHireSpherePage />} />
@@ -419,6 +426,12 @@ export default function App() {
                 <Route
                   path="/recruiter/career-page"
                   element={<RecruiterCareerPageBuilder />}
+                />
+
+                {/* Recruiter Outreach */}
+                <Route
+                  path="/recruiter/outreach"
+                  element={<RecruiterOutreachPage />}
                 />
 
                 <Route
