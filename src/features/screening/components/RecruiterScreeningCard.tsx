@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { screeningService } from "@/services/screeningService";
 import { getErrorMessage } from "@/lib/errors";
+import { RecruiterIntegrityReportCard } from "./RecruiterIntegrityReportCard";
 
 interface Props {
   applicationId: number;
@@ -47,8 +48,6 @@ export const RecruiterScreeningCard: React.FC<Props> = ({
   });
 
   if (isLoading) return null;
-
-  // No existing OA attempt and candidate is not in an eligible stage.
   if (!assignment && !canAssignOa) return null;
 
   return (
@@ -87,38 +86,44 @@ export const RecruiterScreeningCard: React.FC<Props> = ({
           Assigned ({assignment.testTitle}) · Waiting for candidate submission.
         </p>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span
-            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-bold ${
-              assignment.passed
-                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                : "bg-rose-50 text-rose-700 border border-rose-200"
-            }`}
-          >
-            {assignment.passed ? (
-              <CheckCircle2 className="w-3.5 h-3.5" />
-            ) : (
-              <XCircle className="w-3.5 h-3.5" />
-            )}
-            {assignment.passed ? "OA Passed" : "OA Failed"} ·{" "}
-            {assignment.scorePct}% ({assignment.correctCount}/
-            {assignment.totalQuestions})
-          </span>
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span
+              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-bold ${
+                assignment.passed
+                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                  : "bg-rose-50 text-rose-700 border border-rose-200"
+              }`}
+            >
+              {assignment.passed ? (
+                <CheckCircle2 className="w-3.5 h-3.5" />
+              ) : (
+                <XCircle className="w-3.5 h-3.5" />
+              )}
+              {assignment.passed ? "OA Passed" : "OA Failed"} ·{" "}
+              {assignment.scorePct}% ({assignment.correctCount}/
+              {assignment.totalQuestions})
+            </span>
 
-          <span
-            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold ${
-              assignment.tabSwitchCount > 0
-                ? "bg-amber-50 text-amber-800 border border-amber-200"
-                : "bg-white text-slate-500 border border-slate-200"
-            }`}
-          >
-            {assignment.tabSwitchCount > 0 && (
-              <AlertTriangle className="w-3 h-3 text-amber-600" />
-            )}
-            {assignment.tabSwitchCount} tab switch
-            {assignment.tabSwitchCount === 1 ? "" : "es"}
-          </span>
-        </div>
+            <span
+              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold ${
+                assignment.tabSwitchCount > 0
+                  ? "bg-amber-50 text-amber-800 border border-amber-200"
+                  : "bg-white text-slate-500 border border-slate-200"
+              }`}
+            >
+              {assignment.tabSwitchCount > 0 && (
+                <AlertTriangle className="w-3 h-3 text-amber-600" />
+              )}
+              {assignment.tabSwitchCount} tab switch
+              {assignment.tabSwitchCount === 1 ? "" : "es"}
+            </span>
+          </div>
+
+          <RecruiterIntegrityReportCard
+            assignmentId={assignment.assignmentId}
+          />
+        </>
       )}
     </div>
   );

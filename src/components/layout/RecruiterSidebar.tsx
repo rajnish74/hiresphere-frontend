@@ -62,6 +62,7 @@ const recruiterMenuItems = [
     path: "/recruiter/analytics",
     interviewerAllowed: false,
   },
+
   {
     label: "Company Profile",
     icon: Building2,

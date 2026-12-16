@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ClipboardCheck,
@@ -11,7 +11,9 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { screeningService } from "@/services/screeningService";
+import { proctoringService } from "@/services/proctoringService";
 import { getErrorMessage } from "@/lib/errors";
+import { useProctoringTelemetry } from "../hooks/useProctoringTelemetry";
 
 interface Props {
   applicationId: number;
@@ -29,13 +31,36 @@ export const CandidateScreeningCard: React.FC<Props> = ({ applicationId }) => {
   const [tabSwitches, setTabSwitches] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(600);
 
+  const handleTabSwitch = useCallback(() => {
+    setTabSwitches((c) => c + 1);
+  }, []);
+
+  useProctoringTelemetry(assignment?.assignmentId, taking, handleTabSwitch);
+
   const submitMutation = useMutation({
-    mutationFn: () =>
-      screeningService.submitCandidateTest(
+    mutationFn: async () => {
+      if (assignment) {
+        const fingerprint = assignment.questions
+          .map((q) => {
+            const idx = q.index ?? 0;
+            const choice = answers[idx] ?? "NONE";
+            return `q${idx}:${choice}:${q.questionText.slice(0, 24)}`;
+          })
+          .join(" | ");
+        await proctoringService
+          .recordEvent(assignment.assignmentId, {
+            eventType: "SUBMISSION_SNAPSHOT",
+            detail: "Final assessment submission fingerprint",
+            submissionFingerprint: fingerprint,
+          })
+          .catch(() => {});
+      }
+      return screeningService.submitCandidateTest(
         assignment!.assignmentId,
         answers,
         tabSwitches,
-      ),
+      );
+    },
     onSuccess: (res) => {
       setTaking(false);
       queryClient.invalidateQueries({
@@ -52,18 +77,9 @@ export const CandidateScreeningCard: React.FC<Props> = ({ applicationId }) => {
     },
   });
 
-  // Tab-switch proctoring + countdown while taking test
   useEffect(() => {
     if (!taking || !assignment) return;
     setSecondsLeft(assignment.timeLimitMinutes * 60);
-
-    const onVisChange = () => {
-      if (document.hidden) {
-        setTabSwitches((c) => c + 1);
-        toast.warning("Tab switch detected and logged for proctoring.");
-      }
-    };
-    document.addEventListener("visibilitychange", onVisChange);
 
     const timer = window.setInterval(() => {
       setSecondsLeft((prev) => {
@@ -76,10 +92,7 @@ export const CandidateScreeningCard: React.FC<Props> = ({ applicationId }) => {
       });
     }, 1000);
 
-    return () => {
-      document.removeEventListener("visibilitychange", onVisChange);
-      window.clearInterval(timer);
-    };
+    return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [taking]);
 
@@ -106,7 +119,7 @@ export const CandidateScreeningCard: React.FC<Props> = ({ applicationId }) => {
             <p className="text-xs text-slate-600">
               {assignment.totalQuestions} questions ·{" "}
               {assignment.timeLimitMinutes} min timed · Pass cutoff{" "}
-              {assignment.passCutoffPct}%. Tab switches are monitored.
+              {assignment.passCutoffPct}%. Anti-cheat telemetry is active.
             </p>
             <Button
               size="sm"
@@ -140,7 +153,6 @@ export const CandidateScreeningCard: React.FC<Props> = ({ applicationId }) => {
         )}
       </section>
 
-      {/* Proctored Full-Screen Modal */}
       {taking && (
         <div className="fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-white shadow-2xl overflow-hidden">
@@ -151,7 +163,8 @@ export const CandidateScreeningCard: React.FC<Props> = ({ applicationId }) => {
                 </h3>
                 <p className="text-[11px] text-slate-500 inline-flex items-center gap-1">
                   <ShieldAlert className="w-3.5 h-3.5 text-amber-600" />
-                  Proctoring active · Tab switches: {tabSwitches}
+                  Proctoring active (tab, copy/paste &amp; DevTools telemetry) ·
+                  Tab switches: {tabSwitches}
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 text-white px-3 py-1.5 text-xs font-mono font-bold">

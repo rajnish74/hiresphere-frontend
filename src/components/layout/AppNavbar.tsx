@@ -53,6 +53,7 @@ const CANDIDATE_MENU: MenuItem[] = [
   { to: "/assessments", label: "Skill Tests", icon: Award },
   { to: "/referrals", label: "Referrals", icon: Gift },
   { label: "Onboarding", to: "/onboarding", icon: ClipboardCheck },
+
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 

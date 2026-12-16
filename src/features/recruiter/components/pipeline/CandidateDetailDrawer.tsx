@@ -24,6 +24,7 @@ import type {
 } from "../../types";
 import { RecruiterScreeningCard } from "@/features/screening/components/RecruiterScreeningCard";
 import { RecruiterInterviewKitPanel } from "@/features/ai/components/RecruiterInterviewKitPanel";
+import { RecruiterCandidateSkillGraphCard } from "@/features/skill-graph/RecruiterCandidateSkillGraphCard";
 
 interface CandidateDetailDrawerProps {
   applicationId: number | null;
@@ -208,6 +209,12 @@ export const CandidateDetailDrawer: React.FC<CandidateDetailDrawerProps> = ({
                   onMoveStage={onMoveStage}
                 />
                 <ApplicantAiSummaryCard applicationId={details.id} />
+                {details.jobId && targetUserId && (
+                  <RecruiterCandidateSkillGraphCard
+                    jobId={details.jobId}
+                    candidateUserId={targetUserId}
+                  />
+                )}
                 <RecruiterScreeningCard
                   applicationId={details.id}
                   applicationStatus={details.status}
