@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { offerService, type SendOfferPayload } from "@/services/offerService";
 import { getErrorMessage } from "@/lib/errors";
 import { OfferAcceptancePredictorCard } from "./OfferAcceptancePredictorCard";
+import { RecruiterReferenceCard } from "@/features/reference/RecruiterReferenceCard";
 
 interface RecruiterOfferCardProps {
   applicationId: number;
@@ -308,6 +309,7 @@ export const RecruiterOfferCard: React.FC<RecruiterOfferCardProps> = ({
       )}
 
       <OfferAcceptancePredictorCard applicationId={applicationId} />
+      <RecruiterReferenceCard applicationId={applicationId} />
     </div>
   );
 };

@@ -61,6 +61,12 @@ const PublicCareerPage = page(
   "PublicCareerPage",
 );
 
+// Public Reference Form
+const PublicReferenceFormPage = page(
+  () => import("./features/reference/PublicReferenceFormPage"),
+  "PublicReferenceFormPage",
+);
+
 // Salary Insights
 const SalaryInsightsPage = page(
   () => import("./features/salary/SalaryInsightsPage"),
@@ -355,6 +361,12 @@ export default function App() {
 
               {/* Public Career Page - No login required */}
               <Route path="/careers/:slug" element={<PublicCareerPage />} />
+
+              {/* Public Reference Form - No login required */}
+              <Route
+                path="/references/:token"
+                element={<PublicReferenceFormPage />}
+              />
 
               {/* Salary Insights */}
               <Route path="/salary-insights" element={<SalaryInsightsPage />} />
