@@ -1,9 +1,11 @@
 import React from "react";
 import {
+  Award,
   Briefcase,
   Calendar,
   ClipboardCheck,
   Clock,
+  FileCheck2,
   MessageSquare,
   Sparkles,
   User,
@@ -11,6 +13,8 @@ import {
 
 export type CandidateDrawerTab =
   | "OVERVIEW"
+  | "ASSESSMENTS"
+  | "OFFER"
   | "BACKGROUND"
   | "TIMELINE"
   | "AI_KIT"
@@ -23,13 +27,15 @@ const TABS: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: "OVERVIEW", label: "Overview & Resume", icon: User },
-  { id: "BACKGROUND", label: "Work & Education", icon: Briefcase },
-  { id: "TIMELINE", label: "Timeline", icon: Clock },
+  { id: "OVERVIEW", label: "Overview", icon: User },
+  { id: "ASSESSMENTS", label: "Assessments", icon: FileCheck2 },
+  { id: "OFFER", label: "Offer & Closing", icon: Award },
+  { id: "SCHEDULE", label: "Interviews", icon: Calendar },
+  { id: "SCORECARD", label: "Scorecards", icon: ClipboardCheck },
   { id: "AI_KIT", label: "AI Kit", icon: Sparkles },
-  { id: "SCHEDULE", label: "Schedule", icon: Calendar },
+  { id: "BACKGROUND", label: "Background", icon: Briefcase },
   { id: "CHAT", label: "Chat", icon: MessageSquare },
-  { id: "SCORECARD", label: "Scorecard", icon: ClipboardCheck },
+  { id: "TIMELINE", label: "Timeline", icon: Clock },
 ];
 
 interface CandidateDrawerTabsProps {

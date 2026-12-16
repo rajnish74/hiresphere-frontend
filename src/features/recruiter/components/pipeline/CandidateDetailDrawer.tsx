@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { recruiterService } from "@/services/recruiterService";
@@ -17,13 +17,14 @@ import { RecruiterScorecardsPanel } from "../RecruiterScorecardsPanel";
 import { RecruiterOfferCard } from "../RecruiterOfferCard";
 import { ApplicationChatPanel } from "@/features/messaging/components/ApplicationChatPanel";
 import { VerifiedBadgesStrip } from "@/features/assessments/components/VerifiedBadgesStrip";
+import { RecruiterScreeningCard } from "@/features/screening/components/RecruiterScreeningCard";
+import { RecruiterInterviewKitPanel } from "@/features/ai/components/RecruiterInterviewKitPanel";
+
 import type {
   RecruiterApplicationResponse,
   RecruiterApplicationSummary,
   CandidateProfileView,
 } from "../../types";
-import { RecruiterScreeningCard } from "@/features/screening/components/RecruiterScreeningCard";
-import { RecruiterInterviewKitPanel } from "@/features/ai/components/RecruiterInterviewKitPanel";
 import { RecruiterCandidateSkillGraphCard } from "@/features/skill-graph/RecruiterCandidateSkillGraphCard";
 
 interface CandidateDetailDrawerProps {
@@ -45,20 +46,16 @@ export const CandidateDetailDrawer: React.FC<CandidateDetailDrawerProps> = ({
   const [isDownloading, setIsDownloading] = useState(false);
   const [activeTab, setActiveTab] = useState<CandidateDrawerTab>("OVERVIEW");
 
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-
   useEffect(() => {
     if (!applicationId) return;
     setActiveTab("OVERVIEW");
 
-    let cancelled = false;
     const fetchAllData = async () => {
       setIsLoading(true);
       try {
         const appRes =
           await recruiterService.getApplicationDetail(applicationId);
-        if (!cancelled && appRes?.data) {
+        if (appRes?.data) {
           const appData: RecruiterApplicationResponse = appRes.data;
           setDetails(appData);
 
@@ -68,27 +65,22 @@ export const CandidateDetailDrawer: React.FC<CandidateDetailDrawerProps> = ({
             try {
               const profileRes =
                 await recruiterService.viewCandidateProfile(targetUserId);
-              if (!cancelled && profileRes?.data) setProfile(profileRes.data);
+              if (profileRes?.data) setProfile(profileRes.data);
             } catch {
               // Profile may be private or incomplete
             }
           }
         }
       } catch {
-        if (!cancelled) {
-          toast.error("Failed to load candidate application details");
-          onCloseRef.current();
-        }
+        toast.error("Failed to load candidate application details");
+        onClose();
       } finally {
-        if (!cancelled) setIsLoading(false);
+        setIsLoading(false);
       }
     };
 
     void fetchAllData();
-    return () => {
-      cancelled = true;
-    };
-  }, [applicationId]);
+  }, [applicationId, onClose]);
 
   useEffect(() => {
     if (!applicationId) return;
@@ -215,18 +207,28 @@ export const CandidateDetailDrawer: React.FC<CandidateDetailDrawerProps> = ({
                     candidateUserId={targetUserId}
                   />
                 )}
-                <RecruiterScreeningCard
-                  applicationId={details.id}
-                  applicationStatus={details.status}
-                />
-                <RecruiterOfferCard
-                  applicationId={details.id}
-                  status={details.status}
-                />
                 {targetUserId && (
                   <RecruiterTalentPoolCard candidateUserId={targetUserId} />
                 )}
               </>
+            )}
+
+            {activeTab === "ASSESSMENTS" && (
+              <div className="space-y-4">
+                <RecruiterScreeningCard
+                  applicationId={details.id}
+                  applicationStatus={details.status}
+                />
+              </div>
+            )}
+
+            {activeTab === "OFFER" && (
+              <div className="space-y-4">
+                <RecruiterOfferCard
+                  applicationId={details.id}
+                  status={details.status}
+                />
+              </div>
             )}
 
             {activeTab === "BACKGROUND" && (
