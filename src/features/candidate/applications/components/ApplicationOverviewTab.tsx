@@ -8,6 +8,7 @@ import { STATUS_META, type ApplicationDetailDTO } from "../types";
 import { StatusPill } from "./StatusPill";
 import { CandidateOfferCard } from "../../components/CandidateOfferCard";
 import { CandidateRejectionFeedbackCard } from "../../components/CandidateRejectionFeedbackCard";
+import { CandidateWorkSampleCard } from "@/services/components/CandidateWorkSampleCard";
 
 interface Props {
   detail: ApplicationDetailDTO;
@@ -61,6 +62,7 @@ export const ApplicationOverviewTab: React.FC<Props> = ({ detail: d }) => {
       <CandidateRejectionFeedbackCard applicationId={d.id} status={d.status} />
 
       <CandidateScreeningCard key={`oa-${d.id}`} applicationId={d.id} />
+      <CandidateWorkSampleCard key={`ws-${d.id}`} applicationId={d.id} />
       <CandidateInterviewCard key={`iv-${d.id}`} applicationId={d.id} />
 
       <section>
