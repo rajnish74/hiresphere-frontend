@@ -17,8 +17,8 @@ import {
   formatSlotRange,
   isInterviewExpired,
 } from "@/features/interviews/utils/interviewFormat";
+import { TranscriptSummaryModal } from "@/features/interviews/components/TranscriptSummaryModal";
 import type { InterviewDTO } from "@/types/interviewSchedule";
-import { TranscriptSummaryModal } from "./TranscriptSummaryModal";
 
 interface Props {
   interview: InterviewDTO;
@@ -37,7 +37,7 @@ const STATUS_BADGE: Record<string, { label: string; className: string }> = {
   },
   COMPLETED: {
     label: "Completed",
-    className: "bg-indigo-50 text-indigo-700 border-indigo-200/80",
+    className: "bg-slate-100 text-slate-700 border-slate-200",
   },
   CANCELLED: {
     label: "Cancelled",
@@ -51,19 +51,32 @@ export const RecruiterInterviewCard: React.FC<Props> = ({
   onCancel,
 }) => {
   const [downloading, setDownloading] = useState(false);
-  const [showDebrief, setShowDebrief] = useState(false);
+  const [debriefOpen, setDebriefOpen] = useState(false);
 
   const badge = STATUS_BADGE[interview.status] ?? {
     label: interview.status,
-    className: "bg-slate-100 text-slate-600 border-slate-200",
+    className: "bg-slate-100 text-slate-700 border-slate-200",
   };
   const isCancelled = interview.status === "CANCELLED";
+  const isCompleted = String(interview.status) === "COMPLETED";
   const confirmedSlot = interview.slots.find((s) => s.selected);
+  const slotEnded = Boolean(
+    interview.status === "CONFIRMED" &&
+    confirmedSlot &&
+    Date.now() > new Date(confirmedSlot.endsAt).getTime(),
+  );
   const isExpired = Boolean(
     interview.status === "CONFIRMED" &&
     confirmedSlot &&
     isInterviewExpired(confirmedSlot.endsAt),
   );
+
+  // Completed or already-ended interviews can NEVER be cancelled
+  const isFinished = isCompleted || isExpired || slotEnded;
+  const canCancel = !isCancelled && !isFinished;
+  const canJoinRoom =
+    interview.status === "CONFIRMED" && !isExpired && !isCompleted;
+  const canDebrief = interview.status === "CONFIRMED" || isCompleted;
 
   const handleDownloadIcs = async () => {
     setDownloading(true);
@@ -96,7 +109,7 @@ export const RecruiterInterviewCard: React.FC<Props> = ({
             >
               {interview.roundTitle}
             </h5>
-            {!isCancelled && !isExpired && interview.meetingLink && (
+            {!isCancelled && !isFinished && interview.meetingLink && (
               <a
                 href={interview.meetingLink}
                 target="_blank"
@@ -109,12 +122,16 @@ export const RecruiterInterviewCard: React.FC<Props> = ({
           </div>
           <span
             className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
-              isExpired
+              isFinished && !isCancelled
                 ? "bg-slate-100 text-slate-600 border-slate-200"
                 : badge.className
             }`}
           >
-            {isExpired ? "Session Ended" : badge.label}
+            {isCompleted
+              ? "Completed"
+              : isExpired
+                ? "Session Ended"
+                : badge.label}
           </span>
         </div>
 
@@ -147,7 +164,7 @@ export const RecruiterInterviewCard: React.FC<Props> = ({
 
                 {isActiveConfirmed && (
                   <span className="text-[10px] font-bold uppercase text-emerald-700">
-                    {isExpired ? "Completed" : "Confirmed"}
+                    {isFinished ? "Completed" : "Confirmed"}
                   </span>
                 )}
                 {isCancelledSelected && (
@@ -169,7 +186,7 @@ export const RecruiterInterviewCard: React.FC<Props> = ({
         {!isCancelled && (
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div className="flex items-center gap-2 flex-wrap">
-              {interview.status === "CONFIRMED" && !isExpired && (
+              {canJoinRoom && (
                 <>
                   <Link
                     to={`/interview-room/${interview.id}`}
@@ -196,17 +213,20 @@ export const RecruiterInterviewCard: React.FC<Props> = ({
                 </>
               )}
 
-              <button
-                type="button"
-                onClick={() => setShowDebrief(true)}
-                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition-colors cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                AI Debrief
-              </button>
+              {canDebrief && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setDebriefOpen(true)}
+                  className="h-8 rounded-lg px-3 text-xs font-semibold text-indigo-700 border-indigo-200 hover:bg-indigo-50 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5 mr-1.5" />
+                  AI Debrief
+                </Button>
+              )}
             </div>
 
-            {!isExpired && (
+            {canCancel && (
               <button
                 type="button"
                 onClick={() => onCancel(interview.id)}
@@ -221,13 +241,13 @@ export const RecruiterInterviewCard: React.FC<Props> = ({
         )}
       </div>
 
-      {showDebrief && (
+      {debriefOpen && (
         <TranscriptSummaryModal
           interviewId={interview.id}
           candidateName={interview.candidateName}
           roundTitle={interview.roundTitle}
           jobTitle={interview.jobTitle}
-          onClose={() => setShowDebrief(false)}
+          onClose={() => setDebriefOpen(false)}
         />
       )}
     </>
