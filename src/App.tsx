@@ -67,6 +67,12 @@ const PublicReferenceFormPage = page(
   "PublicReferenceFormPage",
 );
 
+// Skill Graph
+const SkillGraphPage = page(
+  () => import("./features/skill-graph/SkillGraphPage"),
+  "SkillGraphPage",
+);
+
 // Salary Insights
 const SalaryInsightsPage = page(
   () => import("./features/salary/SalaryInsightsPage"),
@@ -367,6 +373,9 @@ export default function App() {
                 path="/references/:token"
                 element={<PublicReferenceFormPage />}
               />
+
+              {/* Skill Graph */}
+              <Route path="/skill-graph" element={<SkillGraphPage />} />
 
               {/* Salary Insights */}
               <Route path="/salary-insights" element={<SalaryInsightsPage />} />

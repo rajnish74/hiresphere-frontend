@@ -27,6 +27,7 @@ import { useJobActions } from "./hooks/useJobActions";
 import type { JobDetailData } from "./types";
 import { JobMatchCard } from "@/features/ai/components/JobMatchCard";
 import { ReportJobModal } from "./components/ReportJobModal";
+import { JobSkillGraphCard } from "@/features/skill-graph/components/JobSkillGraphCard";
 
 export const JobDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -203,6 +204,7 @@ export const JobDetailPage: React.FC = () => {
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-6">
           {isCandidate && <JobMatchCard jobId={job.id} />}
+          {isCandidate && <JobSkillGraphCard jobId={Number(job.id)} />}
           <JobDescriptionContent
             job={job}
             mode={actions.mode}
