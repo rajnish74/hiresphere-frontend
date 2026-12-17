@@ -49,8 +49,7 @@ export const LandingHero: React.FC = () => {
   return (
     <section className="relative pt-12 pb-24 overflow-hidden bg-gradient-to-b from-white via-primary-50/20 to-white">
       {/* Background Ambient Blur */}
-      <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[720px] h-[360px] bg-primary-200/25 rounded-full blur-[140px] pointer-events-none" />
-
+      <div className="pointer-events-none absolute top-0 left-1/2 h-[360px] w-[720px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.16),transparent_70%)]" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
           {/* Left Column: Heading + Interactive Search Bar */}

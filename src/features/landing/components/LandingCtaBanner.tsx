@@ -19,8 +19,7 @@ export const LandingCtaBanner: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative rounded-3xl bg-gradient-to-br from-primary-900 via-primary-950 to-slate-950 p-10 sm:p-14 lg:p-16 text-white overflow-hidden shadow-2xl text-center space-y-8">
           {/* Subtle Ambient Glow */}
-          <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-96 h-96 bg-primary-500/20 rounded-full blur-3xl pointer-events-none" />
-
+          <div className="pointer-events-none absolute -top-24 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(99,102,241,0.25),transparent_70%)]" />
           {/* Badge */}
           <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 px-4 py-1.5 rounded-full text-xs font-semibold text-primary-200">
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
