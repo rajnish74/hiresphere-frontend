@@ -7,11 +7,11 @@ export const PageLoader: React.FC<{ label?: string }> = ({ label }) => (
   <div
     role="status"
     aria-live="polite"
-    className="flex min-h-[45vh] flex-col items-center justify-center gap-3.5 p-10 text-center"
+    className="flex min-h-[calc(100dvh-10rem)] w-full flex-col items-center justify-center gap-4 p-8 text-center"
   >
-    <div className="relative flex items-center justify-center">
-      <div className="absolute h-14 w-14 animate-spin rounded-full border-2 border-indigo-100 border-t-indigo-600" />
-      <img src="/favicon.svg?v=2" alt="HireSphere" className="h-8 w-8" />
+    <div className="relative flex h-14 w-14 shrink-0 items-center justify-center">
+      <div className="absolute inset-0 animate-spin rounded-full border-2 border-indigo-100 border-t-indigo-600" />
+      <img src="/favicon.svg?v=2" alt="HireSphere" className="h-7 w-7" />
     </div>
     <p className="text-xs font-semibold text-slate-500">
       {label ?? "Loading HireSphere..."}
