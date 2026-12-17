@@ -12,7 +12,7 @@ export function usePublicStats() {
     queryKey: queryKeys.public.stats,
     queryFn: publicService.getStats,
     staleTime: 5 * 60_000,
-    select: (res) => res.data,
+    select: (res) => res?.data,
   });
 }
 
@@ -21,7 +21,7 @@ export function useTopCompanies(limit = 6) {
     queryKey: queryKeys.public.topCompanies(limit),
     queryFn: () => publicService.getTopCompanies(limit),
     staleTime: 5 * 60_000,
-    select: (res) => res.data,
+    select: (res) => (Array.isArray(res?.data) ? res.data : []),
   });
 }
 
@@ -45,22 +45,22 @@ export function useFeaturedJobs(tab: FeaturedTab, size = 4) {
     placeholderData: keepPreviousData,
   });
 
-  const rawJobs = query.data?.data.content ?? [];
+  const rawJobs = query.data?.data?.content ?? [];
   const ids = rawJobs.map((j) => j.id);
 
   const flags = useQuery({
     queryKey: queryKeys.jobs.flags(ids),
     queryFn: () => candidateService.getJobFlags(ids),
     enabled: isCandidate && ids.length > 0,
-    select: (res) => (res.data ?? {}) as Record<number, JobFlags>,
+    select: (res) => (res?.data ?? {}) as Record<number, JobFlags>,
   });
 
   return {
     ...query,
-    data: query.data
+    data: query.data?.data
       ? {
           jobs: rawJobs.map((j) => toJobItem(j, flags.data?.[j.id])),
-          total: query.data.data.totalElements,
+          total: query.data.data.totalElements ?? 0,
         }
       : undefined,
   };
