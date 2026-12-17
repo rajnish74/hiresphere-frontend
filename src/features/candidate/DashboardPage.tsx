@@ -18,6 +18,7 @@ import { ActivityFeedCard } from "./components/ActivityFeedCard";
 import { ProfileViewsModal } from "./components/ProfileViewsModal";
 import { CandidateAiToolsCard } from "@/features/ai/components/CandidateAiToolsCard";
 import { UpcomingInterviewsWidget } from "../interviews/components/UpcomingInterviewsWidget";
+import { HybridRecommendationsCard } from "./components/HybridRecommendationsCard";
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
@@ -123,6 +124,7 @@ export const DashboardPage: React.FC = () => {
       <UpcomingInterviewsWidget role="CANDIDATE" />
 
       <DashboardStatsStrip stats={d.stats} />
+      <HybridRecommendationsCard />
       <CandidateAiToolsCard />
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
