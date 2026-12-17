@@ -1,5 +1,5 @@
 import React from "react";
-import { AlertTriangle, Inbox, Loader2, RotateCw } from "lucide-react";
+import { AlertTriangle, Inbox, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
 /** Full-area spinner for route-level loading. */
