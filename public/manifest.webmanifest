@@ -1,0 +1,28 @@
+{
+  "name": "HireSphere — AI Hiring & Technical Interviewing",
+  "short_name": "HireSphere",
+  "description": "AI-assisted hiring, skill graph matching, proctored assessments & live technical interviews.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0F172A",
+  "theme_color": "#4F46E5",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Find Jobs",
+      "url": "/jobs"
+    },
+    {
+      "name": "Skill Graph",
+      "url": "/skill-graph"
+    }
+  ]
+}

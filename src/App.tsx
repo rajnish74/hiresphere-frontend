@@ -21,6 +21,7 @@ import { AcceptTeamInvitePage } from "@/features/recruiter/pages/AcceptTeamInvit
 // Onboarding pages
 import { RecruiterOnboardingPage } from "@/features/onboarding/RecruiterOnboardingPage";
 import { CandidateOnboardingPage } from "@/features/onboarding/CandidateOnboardingPage";
+import { PwaInstallBanner } from "./components/common/PwaInstallBanner";
 
 /**
  * Route-level code splitting. Every page is its own chunk, so a candidate
@@ -324,6 +325,7 @@ export default function App() {
         <ScrollToTop />
         <RealtimeSyncBridge />
         <MaintenanceBanner />
+        <PwaInstallBanner />
 
         <Toaster
           position="bottom-right"

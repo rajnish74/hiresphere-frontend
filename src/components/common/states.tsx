@@ -7,10 +7,15 @@ export const PageLoader: React.FC<{ label?: string }> = ({ label }) => (
   <div
     role="status"
     aria-live="polite"
-    className="flex min-h-[40vh] flex-col items-center justify-center gap-3 p-10 text-center"
+    className="flex min-h-[45vh] flex-col items-center justify-center gap-3.5 p-10 text-center"
   >
-    <Loader2 className="h-7 w-7 animate-spin text-primary-600" />
-    {label && <p className="text-xs font-semibold text-slate-400">{label}</p>}
+    <div className="relative flex items-center justify-center">
+      <div className="absolute h-14 w-14 animate-spin rounded-full border-2 border-indigo-100 border-t-indigo-600" />
+      <img src="/favicon.svg?v=2" alt="HireSphere" className="h-8 w-8" />
+    </div>
+    <p className="text-xs font-semibold text-slate-500">
+      {label ?? "Loading HireSphere..."}
+    </p>
   </div>
 );
 
@@ -89,7 +94,12 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
     <h3 className="text-sm font-bold text-slate-800">Something went wrong</h3>
     <p className="mx-auto max-w-sm text-xs text-slate-500">{message}</p>
     {onRetry && (
-      <Button variant="outline" size="sm" onClick={onRetry} className="cursor-pointer">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={onRetry}
+        className="cursor-pointer"
+      >
         <RotateCw className="h-3.5 w-3.5" /> Try again
       </Button>
     )}
