@@ -8,12 +8,19 @@ import { SecurityPasswordTab } from "./components/SecurityPasswordTab";
 import { NotificationPreferencesTab } from "./components/NotificationPreferencesTab";
 import { AccountIdentityTab } from "./components/AccountIdentityTab";
 import { AiUsagePrivacyTab } from "./components/AiUsagePrivacyTab";
-import { KeyRound, Bell, User, Sparkles, type LucideIcon } from "lucide-react";
 import { GdprDataExportCard } from "./components/GdprDataExportCard";
-import { MfaSecurityCard } from "./components/MfaSecurityCard";
 import { TenantSecurityCard } from "./components/TenantSecurityCard";
+import { BillingSubscriptionTab } from "./components/BillingSubscriptionTab";
+import {
+  Bell,
+  CreditCard,
+  KeyRound,
+  Sparkles,
+  User,
+  type LucideIcon,
+} from "lucide-react";
 
-type TabKey = "security" | "notifications" | "account" | "ai";
+type TabKey = "security" | "notifications" | "account" | "ai" | "billing";
 
 const BASE_TABS: { key: TabKey; label: string; icon: LucideIcon }[] = [
   { key: "security", label: "Security & Password", icon: KeyRound },
@@ -26,24 +33,33 @@ export const SettingsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabKey>("security");
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
 
+  const isEmployer = user?.role === "RECRUITER" || user?.role === "ADMIN";
   const tabs =
     user?.role === "CANDIDATE"
       ? [
           ...BASE_TABS,
           { key: "ai" as TabKey, label: "AI & Privacy", icon: Sparkles },
         ]
-      : BASE_TABS;
+      : isEmployer
+        ? [
+            ...BASE_TABS,
+            {
+              key: "billing" as TabKey,
+              label: "Billing & Plan",
+              icon: CreditCard,
+            },
+          ]
+        : BASE_TABS;
 
   return (
     <PageContainer>
       <PageHeader
         title="Account Settings"
-        description="Manage your login credentials, notification alerts and security preferences."
+        description="Manage your login credentials, notification alerts, workspace plan, and security preferences."
       />
 
       <UserAvatarUploader />
 
-      {/* Tabs scroll sideways on small screens instead of wrapping */}
       <div
         role="tablist"
         aria-label="Settings sections"
@@ -72,23 +88,12 @@ export const SettingsPage: React.FC = () => {
       </div>
 
       {activeTab === "security" && (
-        <div className="space-y-6">
-          <MfaSecurityCard />
+        <div className="space-y-5">
           <SecurityPasswordTab
             user={user}
             onOpenLogoutModal={() => setIsLogoutModalOpen(true)}
           />
-          {activeTab === "security" && (
-            <div className="space-y-5">
-              <SecurityPasswordTab
-                user={user}
-                onOpenLogoutModal={() => setIsLogoutModalOpen(true)}
-              />
-              {(user?.role === "RECRUITER" || user?.role === "ADMIN") && (
-                <TenantSecurityCard />
-              )}
-            </div>
-          )}
+          {isEmployer && <TenantSecurityCard />}
         </div>
       )}
 
@@ -105,6 +110,8 @@ export const SettingsPage: React.FC = () => {
       {activeTab === "ai" && user?.role === "CANDIDATE" && (
         <AiUsagePrivacyTab />
       )}
+
+      {activeTab === "billing" && isEmployer && <BillingSubscriptionTab />}
 
       <ConfirmationModal
         isOpen={isLogoutModalOpen}
