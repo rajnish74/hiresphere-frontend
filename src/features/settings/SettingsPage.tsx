@@ -11,6 +11,7 @@ import { AiUsagePrivacyTab } from "./components/AiUsagePrivacyTab";
 import { KeyRound, Bell, User, Sparkles, type LucideIcon } from "lucide-react";
 import { GdprDataExportCard } from "./components/GdprDataExportCard";
 import { MfaSecurityCard } from "./components/MfaSecurityCard";
+import { TenantSecurityCard } from "./components/TenantSecurityCard";
 
 type TabKey = "security" | "notifications" | "account" | "ai";
 
@@ -77,6 +78,17 @@ export const SettingsPage: React.FC = () => {
             user={user}
             onOpenLogoutModal={() => setIsLogoutModalOpen(true)}
           />
+          {activeTab === "security" && (
+            <div className="space-y-5">
+              <SecurityPasswordTab
+                user={user}
+                onOpenLogoutModal={() => setIsLogoutModalOpen(true)}
+              />
+              {(user?.role === "RECRUITER" || user?.role === "ADMIN") && (
+                <TenantSecurityCard />
+              )}
+            </div>
+          )}
         </div>
       )}
 
