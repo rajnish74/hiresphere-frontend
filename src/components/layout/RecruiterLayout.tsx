@@ -1,14 +1,35 @@
 import React, { Suspense, useState } from "react";
 import { Outlet } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { AlertTriangle, RotateCw } from "lucide-react";
+import { toast } from "sonner";
 import { recruiterService } from "@/services/recruiterService";
+import { authService } from "@/services/authService";
+import { useAuth } from "@/context/AuthContext";
+import { getErrorMessage } from "@/lib/errors";
 import { PageLoader } from "@/components/common/states";
 import { RecruiterSidebar } from "./RecruiterSidebar";
 import { RecruiterNavbar } from "./RecruiterNavbar";
 
 /** Auth + role checks live in <ProtectedRoute> (see App.tsx), not here. */
 export const RecruiterLayout: React.FC = () => {
+  const { user } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const resend = useMutation({
+    mutationFn: authService.resendVerification,
+    onSuccess: () =>
+      toast.success("Verification link sent", {
+        description: `Check your inbox (${user?.email}) to verify your account.`,
+      }),
+    onError: (err) =>
+      toast.error("Could not resend", {
+        description: getErrorMessage(
+          err,
+          "Too many requests. Please try again in a few minutes.",
+        ),
+      }),
+  });
 
   const { data: company } = useQuery({
     queryKey: ["recruiter", "company"],
@@ -67,7 +88,38 @@ export const RecruiterLayout: React.FC = () => {
           isVerified={companyInfo.isVerified}
           onMenuToggle={() => setIsMobileMenuOpen(true)}
         />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto space-y-5">
+          {user && !user.emailVerified && (
+            <div
+              role="alert"
+              className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs sm:flex-row sm:items-center"
+            >
+              <div className="flex items-start gap-3 text-amber-800">
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+                <div>
+                  <p className="font-bold">
+                    Verify your email ({user.email}) to publish jobs live.
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-amber-700">
+                    You can set up your company profile and save job drafts in
+                    the meantime.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => resend.mutate()}
+                disabled={resend.isPending}
+                className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3.5 py-1.5 font-bold text-amber-800 transition-colors hover:bg-amber-100 disabled:opacity-50"
+              >
+                <RotateCw
+                  className={`h-3.5 w-3.5 ${resend.isPending ? "animate-spin" : ""}`}
+                />
+                Resend link
+              </button>
+            </div>
+          )}
+
           <Suspense fallback={<PageLoader />}>
             <Outlet />
           </Suspense>
