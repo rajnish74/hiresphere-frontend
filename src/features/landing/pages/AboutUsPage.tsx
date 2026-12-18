@@ -1,275 +1,222 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
-import { Card } from "@/components/ui/Card";
+import { Link } from "react-router-dom";
 import {
-  Sparkles,
-  ShieldCheck,
-  Target,
-  Heart,
-  Code2,
-  MapPin,
-  Mail,
   ArrowRight,
   Cpu,
+  Heart,
+  Layers,
+  ShieldCheck,
+  Sparkles,
+  Target,
 } from "lucide-react";
 
+const VALUES = [
+  {
+    icon: ShieldCheck,
+    tone: "bg-indigo-50 text-indigo-600",
+    title: "Radical Transparency",
+    desc: "Every role on HireSphere discloses verified CTC ranges, work mode, and real-time stage transitions — zero hidden fine print.",
+  },
+  {
+    icon: Heart,
+    tone: "bg-rose-50 text-rose-600",
+    title: "Candidate Respect",
+    desc: "Applicants deserve clarity and closure. Real-time notifications, skill-gap tips, and AI mock prep turn job hunting into measurable growth.",
+  },
+  {
+    icon: Target,
+    tone: "bg-emerald-50 text-emerald-600",
+    title: "Direct Engineering Signal",
+    desc: "No third-party agency spam. Candidates connect straight with verified hiring teams through practical work-samples and live coding rooms.",
+  },
+  {
+    icon: Cpu,
+    tone: "bg-violet-50 text-violet-600",
+    title: "Explainable AI & Privacy",
+    desc: "PII is redacted before every AI call, match scores show exact Skill Graph reasoning, and deterministic fallbacks ensure reliability.",
+  },
+];
+
+const JOURNEY = [
+  {
+    step: "01 · The Problem",
+    title: "Hiring Was Broken for Both Sides",
+    desc: "Strong engineers were filtered out by naive keyword scanners and ghosted for weeks, while recruiters drowned in disconnected tools.",
+  },
+  {
+    step: "02 · First-Principles Architecture",
+    title: "One Modular Platform",
+    desc: "We engineered an end-to-end hiring engine uniting ATS pipelines, Skill Graph ontology, proctored assessments, WebRTC interviews, and AI copilots.",
+  },
+  {
+    step: "03 · Today",
+    title: "Built for Modern Tech Teams",
+    desc: "HireSphere delivers fast, multi-tenant, enterprise-grade hiring — complete with branded career pages, outreach automation, and offer intelligence.",
+  },
+];
+
+const HIGHLIGHTS = [
+  { label: "Skill Graph Nodes", value: "51+" },
+  { label: "Hiring Pipeline Modules", value: "35+" },
+  { label: "Zero-PII AI Workflows", value: "100%" },
+  { label: "Installable Web App", value: "PWA" },
+];
+
 export const AboutUsPage: React.FC = () => {
-  const navigate = useNavigate();
-
-  const values = [
-    {
-      icon: <ShieldCheck className="w-6 h-6 text-primary-600" />,
-      title: "Radical Transparency",
-      desc: "No hidden salary ranges. No vague 'competitive compensation' fine print. Every opening on HireSphere discloses real, audited CTC bands.",
-    },
-    {
-      icon: <Heart className="w-6 h-6 text-rose-500" />,
-      title: "Candidate Dignity",
-      desc: "Every applicant deserves clarity and closure. We enforce strict hiring turnaround standards so candidates are never left in ghosted limbo.",
-    },
-    {
-      icon: <Target className="w-6 h-6 text-emerald-600" />,
-      title: "Direct Engineering Pipelines",
-      desc: "Zero commission-driven recruitment agencies. Candidates submit directly to hiring teams, ensuring communication is fast, technical, and authentic.",
-    },
-    {
-      icon: <Cpu className="w-6 h-6 text-violet-600" />,
-      title: "Explainable Skill Match",
-      desc: "We don’t use black-box keyword filters. Match scores are a simple, visible overlap between your skills and the job’s required skills.",
-    },
-  ];
-
-  const milestones = [
-    {
-      year: "The Problem",
-      title: "Tired of the Black Hole",
-      desc: "Our founding team experienced the frustration of submitting hundreds of applications on legacy job portals only to face automated rejections or complete silence.",
-    },
-    {
-      year: "The Vision",
-      title: "Direct ATS Connectivity",
-      desc: "We set out to build an engineering-first portal connecting candidates directly to hiring managers with transparent salaries and live tracking timelines.",
-    },
-    {
-      year: "Today",
-      title: "India's Modern Talent Hub",
-      desc: "HireSphere powers verified hiring pipelines for innovative technology companies, providing engineers with transparent career progression and zero middlemen.",
-    },
-  ];
-
   return (
-    <div className="space-y-16 max-w-7xl mx-auto pb-20 pt-4">
-      {/* 1. Hero Section */}
-      <section className="text-center space-y-6 pt-6 sm:pt-10 max-w-3xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-50 border border-primary-100 text-primary-700 text-xs font-bold shadow-2xs">
-          <Sparkles className="w-3.5 h-3.5 text-primary-600" />
-          <span>About HireSphere • Our Mission & Story</span>
-        </div>
+    <div className="mx-auto max-w-6xl space-y-16 pb-20 pt-4">
+      {/* Hero */}
+      <section className="mx-auto max-w-3xl space-y-5 pt-6 text-center">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1 text-xs font-bold text-indigo-700">
+          <Sparkles className="h-3.5 w-3.5" />
+          About HireSphere · Mission &amp; Craft
+        </span>
 
-        <h1 className="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-[1.15]">
+        <h1 className="text-3xl font-black tracking-tight text-slate-900 sm:text-5xl leading-tight">
           Re-engineering Tech Hiring from{" "}
-          <span className="bg-gradient-to-r from-primary-600 to-violet-600 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-500 bg-clip-text text-transparent">
             First Principles
           </span>
         </h1>
 
-        <p className="text-sm sm:text-base text-slate-600 leading-relaxed font-normal">
-          HireSphere was built by engineers who believe that hiring should be
-          fast, transparent, and merit-driven — not a frustrating guessing game
-          buried under recruiter spam.
+        <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
+          HireSphere is built by engineers who believe hiring should be fast,
+          transparent, and skill-driven — powered by explainable intelligence
+          instead of black-box resume filters.
         </p>
 
-        <div className="flex items-center justify-center gap-3 pt-2">
-          <button
-            onClick={() => navigate("/jobs")}
-            className="h-11 px-6 text-xs font-bold bg-primary-600 hover:bg-primary-700 text-white rounded-xl shadow-md shadow-primary-600/20 transition-all cursor-pointer flex items-center gap-2"
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <Link
+            to="/jobs"
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-indigo-600 px-6 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700"
           >
-            <span>Explore Openings</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => navigate("/companies")}
-            className="h-11 px-5 text-xs font-semibold bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 rounded-xl transition-all cursor-pointer"
+            Explore Open Roles <ArrowRight className="h-4 w-4" />
+          </Link>
+          <Link
+            to="/companies"
+            className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-xs font-bold text-slate-800 transition hover:bg-slate-50"
           >
-            Meet Verified Employers
-          </button>
+            Browse Verified Companies
+          </Link>
         </div>
       </section>
 
-      {/* 2. Story & Journey */}
+      {/* Platform Highlights Strip */}
+      <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {HIGHLIGHTS.map((h) => (
+          <div
+            key={h.label}
+            className="rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-2xs"
+          >
+            <p className="text-2xl font-black text-indigo-600">{h.value}</p>
+            <p className="mt-1 text-xs font-semibold text-slate-600">
+              {h.label}
+            </p>
+          </div>
+        ))}
+      </section>
+
+      {/* Our Story */}
       <section className="space-y-8">
-        <div className="text-center space-y-2 max-w-xl mx-auto">
-          <h2 className="text-xs font-bold text-primary-600 uppercase tracking-widest">
+        <div className="mx-auto max-w-xl text-center space-y-2">
+          <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">
             Our Journey
-          </h2>
-          <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Why We Started HireSphere
           </p>
+          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            Why We Built HireSphere
+          </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {milestones.map((item, idx) => (
-            <Card
-              key={idx}
-              className="p-6 sm:p-8 space-y-3 bg-white border-slate-200 shadow-xs relative overflow-hidden"
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          {JOURNEY.map((item) => (
+            <div
+              key={item.step}
+              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-3"
             >
-              <div className="text-xs font-extrabold text-primary-600 uppercase tracking-wider bg-primary-50 px-3 py-1 rounded-full w-fit">
-                {item.year}
-              </div>
-              <h3 className="text-lg font-bold text-slate-900">{item.title}</h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+              <span className="inline-block rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">
+                {item.step}
+              </span>
+              <h3 className="text-base font-bold text-slate-900">
+                {item.title}
+              </h3>
+              <p className="text-xs leading-relaxed text-slate-600">
                 {item.desc}
               </p>
-            </Card>
+            </div>
           ))}
         </div>
       </section>
 
-      {/* 3. Core Values */}
+      {/* Core Values */}
       <section className="space-y-8">
-        <div className="text-center space-y-2 max-w-xl mx-auto">
-          <h2 className="text-xs font-bold text-primary-600 uppercase tracking-widest">
-            What We Stand For
-          </h2>
-          <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Our Core Principles
+        <div className="mx-auto max-w-xl text-center space-y-2">
+          <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">
+            Principles
           </p>
+          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            What Guides Every Feature We Ship
+          </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {values.map((val, idx) => (
-            <Card
-              key={idx}
-              className="p-6 sm:p-8 space-y-3 bg-white border-slate-200 hover:border-primary-200 hover:shadow-lg transition-all"
-            >
-              <div className="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center shadow-2xs">
-                {val.icon}
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          {VALUES.map((v) => {
+            const Icon = v.icon;
+            return (
+              <div
+                key={v.title}
+                className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs"
+              >
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${v.tone}`}
+                >
+                  <Icon className="h-5 w-5" />
+                </div>
+                <div className="space-y-1.5">
+                  <h3 className="text-sm font-bold text-slate-900">
+                    {v.title}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-slate-600">
+                    {v.desc}
+                  </p>
+                </div>
               </div>
-              <h3 className="text-lg font-bold text-slate-900">{val.title}</h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                {val.desc}
-              </p>
-            </Card>
-          ))}
+            );
+          })}
         </div>
       </section>
 
-      {/* 4. Engineering & Technology Stack */}
-      <section className="p-8 sm:p-10 rounded-3xl bg-slate-900 text-white shadow-xl space-y-6">
-        <div className="max-w-2xl space-y-2">
-          <div className="inline-flex items-center gap-2 text-primary-400 text-xs font-bold uppercase tracking-wider">
-            <Code2 className="w-4 h-4" />
-            <span>Built on Modern Architecture</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Engineered for Speed, Reliability & Security
+      {/* Engineering Craft Banner */}
+      <section className="rounded-3xl bg-slate-950 p-8 text-white sm:p-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-2 max-w-xl">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-300">
+            <Layers className="h-4 w-4" />
+            Built for Scale &amp; Transparency
+          </span>
+          <h2 className="text-xl font-extrabold sm:text-2xl">
+            Ready to experience transparent tech hiring?
           </h2>
-          <p className="text-xs sm:text-sm text-slate-400 font-normal leading-relaxed">
-            HireSphere is engineered with an enterprise-grade backend and
-            high-performance frontend to deliver sub-second response times and
-            rock-solid data integrity.
+          <p className="text-xs leading-relaxed text-slate-300">
+            Explore verified engineering roles, inspect our open Skill Graph
+            ontology, or launch your employer workspace in minutes.
           </p>
         </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-slate-800 text-xs">
-          <div className="p-4 rounded-2xl bg-slate-800/60 border border-slate-700/60 space-y-1">
-            <p className="font-bold text-white">Java 21 & Spring Boot 4</p>
-            <p className="text-slate-400 text-[11px]">
-              Robust REST microservices
-            </p>
-          </div>
-          <div className="p-4 rounded-2xl bg-slate-800/60 border border-slate-700/60 space-y-1">
-            <p className="font-bold text-white">PostgreSQL & Flyway</p>
-            <p className="text-slate-400 text-[11px]">
-              Strict versioned migrations
-            </p>
-          </div>
-          <div className="p-4 rounded-2xl bg-slate-800/60 border border-slate-700/60 space-y-1">
-            <p className="font-bold text-white">React 19 & Tailwind</p>
-            <p className="text-slate-400 text-[11px]">
-              Modern reactive interfaces
-            </p>
-          </div>
-          <div className="p-4 rounded-2xl bg-slate-800/60 border border-slate-700/60 space-y-1">
-            <p className="font-bold text-white">Skill Match Engine</p>
-            <p className="text-slate-400 text-[11px]">
-              Transparent skills-overlap scoring
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Headquarters & Contact Details */}
-      <section className="max-w-4xl mx-auto space-y-6">
-        <div className="text-center space-y-2">
-          <h2 className="text-xs font-bold text-primary-600 uppercase tracking-widest">
-            Get in Touch
-          </h2>
-          <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Platform Headquarters & Support
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <Card className="p-6 space-y-3 bg-white border-slate-200 shadow-xs">
-            <div className="w-10 h-10 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center shadow-2xs">
-              <MapPin className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-bold text-slate-900">Headquarters</h3>
-            <p className="text-xs text-slate-600 leading-relaxed font-semibold">
-              Patna, Bihar & Bengaluru, Karnataka, India
-            </p>
-            <p className="text-[11px] text-slate-400">
-              Serving tech candidates and startup employers across India and
-              remote tech ecosystems.
-            </p>
-          </Card>
-
-          <Card className="p-6 space-y-3 bg-white border-slate-200 shadow-xs">
-            <div className="w-10 h-10 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center shadow-2xs">
-              <Mail className="w-5 h-5" />
-            </div>
-            <h3 className="text-base font-bold text-slate-900">
-              Contact & Support
-            </h3>
-            <p className="text-xs text-slate-600 leading-relaxed font-semibold">
-              support@hiresphere.io
-            </p>
-            <p className="text-[11px] text-slate-400">
-              Response SLA: within 24 hours for all candidate queries and
-              recruiter verification inquiries.
-            </p>
-          </Card>
-        </div>
-      </section>
-
-      {/* 6. Bottom Call to Action */}
-      <section className="p-8 sm:p-12 rounded-3xl bg-gradient-to-tr from-primary-600 via-primary-700 to-violet-700 text-white text-center space-y-6 shadow-xl">
-        <div className="max-w-xl mx-auto space-y-3">
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Experience hiring the way it should be.
-          </h2>
-          <p className="text-xs sm:text-sm text-primary-100 font-normal">
-            Join HireSphere today — whether you're searching for your next
-            engineering milestone or looking to hire pre-screened talent.
-          </p>
-        </div>
-
-        <div className="flex items-center justify-center gap-3">
-          <button
-            onClick={() => navigate("/jobs")}
-            className="h-11 px-6 text-xs font-bold bg-white text-primary-700 hover:bg-slate-100 rounded-xl shadow-md transition-colors cursor-pointer"
+        <div className="flex flex-wrap gap-2.5 shrink-0">
+          <Link
+            to="/jobs"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-white px-5 text-xs font-bold text-slate-900 transition hover:bg-slate-100"
           >
-            Explore Openings
-          </button>
-          <button
-            onClick={() => navigate("/register")}
-            className="h-11 px-5 text-xs font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/30 rounded-xl transition-colors cursor-pointer"
+            Find Jobs <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+          <Link
+            to="/why-hiresphere"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-5 text-xs font-bold text-slate-200 transition hover:bg-slate-800"
           >
-            Create Free Account
-          </button>
+            Why HireSphere
+          </Link>
         </div>
       </section>
     </div>
   );
 };
+
+export default AboutUsPage;

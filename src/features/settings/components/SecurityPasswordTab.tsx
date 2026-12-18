@@ -7,6 +7,7 @@ import { PasswordInput } from "@/components/ui/PasswordInput";
 import { authService } from "@/services/authService";
 import { useAuth, type AuthUser } from "@/context/AuthContext";
 import { getErrorMessage } from "@/lib/errors";
+import { MfaSecurityCard } from "./MfaSecurityCard";
 import {
   AlertTriangle,
   Check,
@@ -222,6 +223,8 @@ export const SecurityPasswordTab: React.FC<SecurityPasswordTabProps> = ({
           </aside>
         </div>
       </Card>
+
+      <MfaSecurityCard />
 
       <Card className="space-y-4 border-slate-200 bg-white p-6 shadow-xs sm:p-8">
         <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
