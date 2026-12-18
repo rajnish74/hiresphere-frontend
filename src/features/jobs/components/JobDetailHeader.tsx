@@ -31,9 +31,9 @@ interface JobDetailHeaderProps {
 export const JobActions: React.FC<
   Omit<JobDetailHeaderProps, "job"> & { job: JobDetailData; compact?: boolean }
 > = ({ job, mode, onApply, onToggleSave, onTrack, compact }) => {
-  const size = compact ? "h-11 text-xs" : "h-11 text-xs";
+  const size = "h-10 sm:h-11 text-xs";
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex shrink-0 items-center gap-2 sm:gap-3">
       {mode !== "employer" && (
         <Button
           variant="outline"
@@ -41,7 +41,7 @@ export const JobActions: React.FC<
           onClick={onToggleSave}
           aria-pressed={job.isSaved}
           aria-label={job.isSaved ? "Remove from saved jobs" : "Save job"}
-          className={`${size} cursor-pointer rounded-xl px-4 font-semibold ${
+          className={`${size} shrink-0 cursor-pointer whitespace-nowrap rounded-xl px-3 font-semibold sm:px-4 ${
             job.isSaved
               ? "border-primary-200 bg-primary-50 text-primary-600"
               : ""
@@ -59,31 +59,39 @@ export const JobActions: React.FC<
 
       {mode === "applied" ? (
         <>
-          <span className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 text-xs font-bold text-emerald-700">
+          <span className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold text-emerald-700 sm:h-11 sm:px-4">
             <CheckCircle2 className="h-4 w-4" />
-            Applied · {humanizeEnum(job.applicationStatus)}
+            {compact
+              ? "Applied"
+              : `Applied · ${humanizeEnum(job.applicationStatus)}`}
           </span>
           <Button
             variant="outline"
             size="md"
             onClick={onTrack}
-            className={`${size} cursor-pointer rounded-xl px-4 font-bold`}
+            className={`${size} shrink-0 cursor-pointer whitespace-nowrap rounded-xl px-3.5 font-bold sm:px-4`}
           >
             Track
           </Button>
         </>
       ) : mode === "employer" ? (
-        <span className="inline-flex h-11 items-center rounded-xl border border-slate-200 bg-slate-50 px-4 text-xs font-semibold text-slate-500">
-          Employer account: view only
+        <span className="inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-500 sm:h-11 sm:px-4">
+          Employer view
         </span>
       ) : (
         <Button
           size="md"
           onClick={onApply}
-          className={`${size} cursor-pointer rounded-xl px-6 font-bold shadow-md shadow-primary-600/10`}
+          className={`${size} shrink-0 cursor-pointer whitespace-nowrap rounded-xl font-bold shadow-md shadow-primary-600/10 ${
+            compact ? "px-4" : "px-6"
+          }`}
         >
-          {mode === "guest" ? "Sign in to apply" : "Apply now"}{" "}
-          <ArrowRight className="ml-1.5 h-4 w-4" />
+          {mode === "guest"
+            ? compact
+              ? "Sign in"
+              : "Sign in to apply"
+            : "Apply now"}{" "}
+          <ArrowRight className="ml-1.5 h-4 w-4 shrink-0" />
         </Button>
       )}
     </div>

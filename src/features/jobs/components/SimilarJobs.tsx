@@ -7,6 +7,8 @@ import { candidateService } from "@/services/candidateService";
 import { useAuth } from "@/context/AuthContext";
 import { queryKeys } from "@/lib/queryKeys";
 import { Card } from "@/components/ui/Card";
+import { SmartAvatar } from "@/components/common/SmartAvatar";
+import { mediaService } from "@/services/mediaService";
 import { formatSalary, initials, timeAgo } from "@/lib/format";
 import type { JobFlags } from "@/types/job";
 import { SkillMatchPill } from "@/features/ai/components/match/SkillMatchPill";
@@ -43,16 +45,23 @@ export const SimilarJobs: React.FC<{ jobId: number; skills: string[] }> = ({
       <h2 id="similar-heading" className="text-base font-bold text-slate-900">
         Similar jobs
       </h2>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {data.map((j) => (
-          <Link key={j.id} to={`/jobs/${j.id}`} className="group block">
-            <Card className="h-full space-y-3 p-4 transition-all group-hover:border-primary-200 group-hover:shadow-md">
+          <Link key={j.id} to={`/jobs/${j.id}`} className="group block min-w-0">
+            <Card className="h-full space-y-3 overflow-hidden p-4 transition-all group-hover:border-primary-200 group-hover:shadow-md">
               <div className="flex items-start justify-between gap-2">
-                <div className="flex min-w-0 items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-600 text-xs font-bold text-white">
-                    {initials(j.companyName)}
-                  </div>
-                  <div className="min-w-0">
+                <div className="flex min-w-0 flex-1 items-start gap-3">
+                  <SmartAvatar
+                    src={
+                      j.companyId
+                        ? mediaService.companyLogoUrlFor(j.companyId)
+                        : null
+                    }
+                    initials={initials(j.companyName)}
+                    alt={j.companyName}
+                    className="h-10 w-10 rounded-xl bg-primary-600 text-xs font-bold text-white"
+                  />
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold text-slate-900 group-hover:text-primary-600">
                       {j.title}
                     </p>
@@ -62,21 +71,23 @@ export const SimilarJobs: React.FC<{ jobId: number; skills: string[] }> = ({
                   </div>
                 </div>
                 {isCandidate && (
-                  <SkillMatchPill
-                    percent={flags.data?.[j.id]?.matchPercent ?? null}
-                    label="match"
-                  />
+                  <div className="shrink-0">
+                    <SkillMatchPill
+                      percent={flags.data?.[j.id]?.matchPercent ?? null}
+                      label="match"
+                    />
+                  </div>
                 )}
               </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-800">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="truncate font-bold text-slate-800">
                   {formatSalary(
                     j.salaryMin,
                     j.salaryMax,
                     j.salaryPeriod ?? "YEAR",
                   ) ?? "Salary not disclosed"}
                 </span>
-                <span className="flex items-center gap-1 text-slate-400">
+                <span className="flex shrink-0 items-center gap-1 text-slate-400">
                   {timeAgo(j.publishedAt)}{" "}
                   <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                 </span>

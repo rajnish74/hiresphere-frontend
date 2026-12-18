@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from "react";
-
 import { Bot, Loader2, Sparkles, User } from "lucide-react";
 import type { CoachMessage } from "@/services/careerCoachService";
 import { CoachMarkdown } from "./CoachMarkdown";
@@ -28,10 +27,14 @@ export const CoachMessageList: React.FC<Props> = ({
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, isSending]);
 
-  if (messages.length === 0 && !isSending) {
+  const visibleMessages = messages.filter(
+    (m) => m.role === "USER" || m.content.trim().length > 0,
+  );
+
+  if (visibleMessages.length === 0 && !isSending) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center px-4 py-12 text-center">
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+      <div className="flex flex-1 flex-col items-center justify-center px-4 py-10 text-center sm:py-12">
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white shadow-sm">
           <Sparkles className="h-6 w-6" />
         </div>
 
@@ -61,33 +64,33 @@ export const CoachMessageList: React.FC<Props> = ({
   }
 
   return (
-    <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
-      {messages.map((m) => {
+    <div className="flex-1 space-y-3.5 overflow-y-auto p-3 sm:space-y-4 sm:p-6">
+      {visibleMessages.map((m) => {
         const isUser = m.role === "USER";
 
         return (
           <div
             key={m.id}
-            className={`flex items-start gap-3 ${
+            className={`flex items-start gap-2 sm:gap-3 ${
               isUser ? "flex-row-reverse" : ""
             }`}
           >
             <div
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full shadow-2xs sm:h-8 sm:w-8 ${
                 isUser
                   ? "bg-primary-600 text-white"
-                  : "bg-indigo-50 text-indigo-600"
+                  : "bg-gradient-to-tr from-indigo-600 to-violet-600 text-white"
               }`}
             >
               {isUser ? (
-                <User className="h-4 w-4" />
+                <User className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               ) : (
-                <Bot className="h-4 w-4" />
+                <Bot className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               )}
             </div>
 
             <div
-              className={`max-w-[80%] rounded-2xl px-4 py-3 text-xs leading-relaxed ${
+              className={`min-w-0 max-w-[88%] break-words rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed sm:max-w-[80%] sm:px-4 sm:py-3 ${
                 isUser
                   ? "whitespace-pre-wrap bg-primary-600 text-white"
                   : "border border-slate-200 bg-slate-50 text-slate-800"
@@ -100,13 +103,13 @@ export const CoachMessageList: React.FC<Props> = ({
       })}
 
       {isSending && (
-        <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-            <Bot className="h-4 w-4" />
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-indigo-600 to-violet-600 text-white shadow-2xs sm:h-8 sm:w-8">
+            <Bot className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </div>
 
-          <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-500">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600" />
+          <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500 sm:px-4 sm:py-3">
+            <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-indigo-600" />
             Thinking based on your profile...
           </div>
         </div>

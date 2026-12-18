@@ -54,11 +54,11 @@ export const CandidateGithubCard: React.FC = () => {
   return (
     <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
+        <div className="flex items-start gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white">
             <GitBranch className="h-4 w-4" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="text-sm font-extrabold text-slate-900">
               GitHub Engineering Profile
             </h3>
@@ -100,18 +100,21 @@ export const CandidateGithubCard: React.FC = () => {
           GitHub data...
         </div>
       ) : !gh ? (
-        <form onSubmit={handleSync} className="flex flex-col gap-2 sm:flex-row">
+        <form
+          onSubmit={handleSync}
+          className="flex flex-col gap-2.5 sm:flex-row"
+        >
           <input
             type="text"
             value={usernameInput}
             onChange={(e) => setUsernameInput(e.target.value)}
             placeholder="GitHub username or URL (e.g. octocat)"
-            className="h-10 flex-1 rounded-xl border border-slate-200 px-3.5 text-xs text-slate-900 outline-none focus:border-primary-500"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 sm:h-10 sm:flex-1 sm:text-xs"
           />
           <button
             type="submit"
             disabled={!usernameInput.trim() || syncMutation.isPending}
-            className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-60"
+            className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-slate-900 px-4 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-60 sm:h-10"
           >
             {syncMutation.isPending && (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />

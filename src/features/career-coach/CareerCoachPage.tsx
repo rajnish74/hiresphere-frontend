@@ -43,7 +43,6 @@ export const CareerCoachPage: React.FC = () => {
     const tempBotId = tempUserId + 1;
     const now = new Date().toISOString();
 
-    // Show user message immediately + live streaming assistant bubble
     qc.setQueryData<CoachMessage[]>(COACH_KEY, (prev = []) => [
       ...prev,
       { id: tempUserId, role: "USER", content: trimmed, createdAt: now },
@@ -77,11 +76,11 @@ export const CareerCoachPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-8rem)] max-w-4xl flex-col space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-slate-900">
-            <Sparkles className="h-5 w-5 text-indigo-600" />
+    <div className="mx-auto flex h-[calc(100dvh-7.5rem)] max-w-4xl flex-col space-y-3 sm:space-y-4">
+      <div className="flex items-start justify-between gap-2 sm:items-center sm:gap-3">
+        <div className="min-w-0">
+          <h1 className="flex items-center gap-2 text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
+            <Sparkles className="h-5 w-5 shrink-0 text-indigo-600" />
             AI Career Coach
           </h1>
           <p className="text-xs text-slate-500">
@@ -97,9 +96,9 @@ export const CareerCoachPage: React.FC = () => {
             variant="outline"
             disabled={clear.isPending || streaming}
             onClick={() => clear.mutate()}
-            className="h-9 cursor-pointer rounded-xl text-xs font-semibold text-slate-600"
+            className="h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-xl px-3 text-xs font-semibold text-slate-600"
           >
-            <Trash2 className="mr-1.5 h-3.5 w-3.5" /> Clear Chat
+            <Trash2 className="mr-1.5 h-3.5 w-3.5 shrink-0" /> Clear Chat
           </Button>
         )}
       </div>
@@ -121,20 +120,20 @@ export const CareerCoachPage: React.FC = () => {
 
         <form
           onSubmit={handleSubmit}
-          className="flex items-center gap-2 border-t border-slate-200 bg-white p-3 sm:p-4"
+          className="flex items-center gap-2 border-t border-slate-200 bg-white p-2.5 sm:p-4"
         >
           <input
             type="text"
             maxLength={1500}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about skill gaps, interview prep, or your projects..."
-            className="h-11 flex-1 rounded-xl border border-slate-200 px-3.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
+            placeholder="Ask about skill gaps, interview prep, or projects..."
+            className="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 sm:text-xs"
           />
           <Button
             type="submit"
             disabled={streaming || !input.trim()}
-            className="h-11 cursor-pointer rounded-xl px-4 text-xs font-semibold"
+            className="h-11 shrink-0 cursor-pointer rounded-xl px-4 text-xs font-semibold"
           >
             {streaming ? (
               <Loader2 className="h-4 w-4 animate-spin" />

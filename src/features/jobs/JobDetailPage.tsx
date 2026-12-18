@@ -27,7 +27,6 @@ import { useJobActions } from "./hooks/useJobActions";
 import type { JobDetailData } from "./types";
 import { JobMatchCard } from "@/features/ai/components/JobMatchCard";
 import { ReportJobModal } from "./components/ReportJobModal";
-import { JobSkillGraphCard } from "@/features/skill-graph/components/JobSkillGraphCard";
 
 export const JobDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -161,7 +160,7 @@ export const JobDetailPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-28 lg:pb-16">
-      <div className="flex items-center justify-between text-xs text-slate-500">
+      <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
         <nav
           aria-label="Breadcrumb"
           className="flex min-w-0 items-center gap-2"
@@ -169,32 +168,34 @@ export const JobDetailPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate("/jobs")}
-            className="flex cursor-pointer items-center gap-1 font-semibold text-slate-600 transition-colors hover:text-primary-600"
+            className="flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap font-semibold text-slate-600 transition-colors hover:text-primary-600"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back to jobs
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" /> Back to jobs
           </button>
-          <span aria-hidden="true">/</span>
-          <span className="max-w-[10rem] truncate font-bold text-slate-800 sm:max-w-xs">
+          <span aria-hidden="true" className="hidden sm:inline">
+            /
+          </span>
+          <span className="hidden max-w-xs truncate font-bold text-slate-800 sm:inline">
             {job.title}
           </span>
         </nav>
 
-        <div className="flex items-center gap-4">
+        <div className="flex shrink-0 items-center gap-3 sm:gap-4">
           {isCandidate && (
             <button
               type="button"
               onClick={() => setIsReportOpen(true)}
-              className="flex cursor-pointer items-center gap-1.5 font-semibold text-slate-500 transition-colors hover:text-rose-600"
+              className="flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap font-semibold text-slate-500 transition-colors hover:text-rose-600"
             >
-              <Flag className="h-3.5 w-3.5" /> Report
+              <Flag className="h-3.5 w-3.5 shrink-0" /> Report
             </button>
           )}
           <button
             type="button"
             onClick={handleShare}
-            className="flex cursor-pointer items-center gap-1.5 font-semibold text-slate-500 transition-colors hover:text-primary-600"
+            className="flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap font-semibold text-slate-500 transition-colors hover:text-primary-600"
           >
-            <Share2 className="h-3.5 w-3.5" /> Share
+            <Share2 className="h-3.5 w-3.5 shrink-0" /> Share
           </button>
         </div>
       </div>
@@ -202,9 +203,8 @@ export const JobDetailPage: React.FC = () => {
       <JobDetailHeader job={job} {...actionProps} />
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-6">
+        <div className="min-w-0 lg:col-span-2 space-y-6">
           {isCandidate && <JobMatchCard jobId={job.id} />}
-          {isCandidate && <JobSkillGraphCard jobId={Number(job.id)} />}
           <JobDescriptionContent
             job={job}
             mode={actions.mode}
@@ -212,7 +212,7 @@ export const JobDetailPage: React.FC = () => {
           />
         </div>
 
-        <div className="space-y-5 lg:sticky lg:top-24">
+        <div className="min-w-0 space-y-5 lg:sticky lg:top-24">
           <JobHighlightsSidebar
             postedTime={job.postedTime}
             applicants={job.applicants}
