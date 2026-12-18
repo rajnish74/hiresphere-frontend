@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
+import { CustomDropdown } from "@/components/ui/CustomDropdown";
 import { recruiterService } from "@/services/recruiterService";
 import { CompanyLogoUploader } from "@/features/recruiter/components/CompanyLogoUploader";
 import { SmartAvatar } from "@/components/common/SmartAvatar";
@@ -22,6 +23,19 @@ import { toast } from "sonner";
 import type { CompanyResponse, CompanyRequest } from "../types";
 import { CompanyTeamCard } from "../components/CompanyTeamCard";
 
+const INDUSTRIES_LIST = [
+  "Software & Cloud Technology",
+  "Fintech & Digital Banking",
+  "E-Commerce & Retail Tech",
+  "Artificial Intelligence & ML",
+  "HealthTech & Life Sciences",
+  "EdTech & Online Learning",
+  "Logistics & Supply Chain",
+  "Cybersecurity & Data Privacy",
+  "Gaming & Interactive Media",
+  "Other",
+];
+
 export const RecruiterCompanyPage: React.FC = () => {
   const queryClient = useQueryClient();
 
@@ -37,18 +51,6 @@ export const RecruiterCompanyPage: React.FC = () => {
   const [industry, setIndustry] = useState("Software & Cloud Technology");
   const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
-
-  const industriesList = [
-    "Software & Cloud Technology",
-    "Fintech & Digital Banking",
-    "E-Commerce & Retail Tech",
-    "Artificial Intelligence & ML",
-    "HealthTech & Life Sciences",
-    "EdTech & Online Learning",
-    "Logistics & Supply Chain",
-    "Cybersecurity & Data Privacy",
-    "Gaming & Interactive Media",
-  ];
 
   const fetchCompany = async () => {
     setIsLoading(true);
@@ -74,7 +76,7 @@ export const RecruiterCompanyPage: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchCompany();
+    void fetchCompany();
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -95,10 +97,12 @@ export const RecruiterCompanyPage: React.FC = () => {
       cleanWebsite = `https://${cleanWebsite}`;
     }
 
+    const cleanIndustry = industry.trim();
     const payload: CompanyRequest = {
       name: name.trim(),
       website: cleanWebsite || undefined,
-      industry: industry.trim() || undefined,
+      industry:
+        cleanIndustry && cleanIndustry !== "Other" ? cleanIndustry : undefined,
       description: description.trim() || undefined,
       location: location.trim() || undefined,
     };
@@ -121,15 +125,17 @@ export const RecruiterCompanyPage: React.FC = () => {
         });
       }
 
-      fetchCompany();
+      void fetchCompany();
 
       queryClient.invalidateQueries({
         queryKey: ["recruiter", "company"],
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data
+          ?.message || "Please check the form fields.";
       toast.error("Failed to save company profile", {
-        description:
-          err.response?.data?.message || "Please check the form fields.",
+        description: msg,
       });
     } finally {
       setIsSaving(false);
@@ -160,12 +166,15 @@ export const RecruiterCompanyPage: React.FC = () => {
       .toUpperCase()
       .substring(0, 2) || "CO";
 
+  const isPresetIndustry =
+    INDUSTRIES_LIST.includes(industry) && industry !== "Other";
+
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-20">
       {/* 1. Header */}
       <div>
         <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-          Company Profile & Brand Settings
+          Company Profile &amp; Brand Settings
         </h1>
 
         <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -289,7 +298,7 @@ export const RecruiterCompanyPage: React.FC = () => {
                 <Input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Bobs Software Pvt Ltd"
+                  placeholder="e.g. Veridian Cloud Labs"
                   maxLength={150}
                   className="h-11 text-sm font-semibold pl-10 rounded-xl border-slate-200 focus:border-primary-600 focus:ring-4 focus:ring-primary-100"
                   required
@@ -338,30 +347,40 @@ export const RecruiterCompanyPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Industry Selector */}
-            <div>
-              <label className="text-xs font-bold text-slate-700 block mb-1.5">
+            {/* Industry Selector (CustomDropdown + Optional Custom Input) */}
+            <div className="space-y-2.5">
+              <label className="text-xs font-bold text-slate-700 block">
                 Primary Industry Sector
               </label>
 
-              <select
-                value={industry}
-                onChange={(e) => setIndustry(e.target.value)}
-                className="w-full h-11 px-3 text-xs sm:text-sm font-semibold rounded-xl border border-slate-200 bg-white text-slate-800 focus:border-primary-600 focus:ring-4 focus:ring-primary-100"
-              >
-                {industriesList.map((ind) => (
-                  <option key={ind} value={ind}>
-                    {ind}
-                  </option>
-                ))}
-              </select>
+              <CustomDropdown
+                value={isPresetIndustry ? industry : "Other"}
+                onChange={(val) => setIndustry(val === "Other" ? "" : val)}
+                options={INDUSTRIES_LIST.map((ind) => ({
+                  value: ind,
+                  label:
+                    ind === "Other" ? "Other (Specify custom industry)" : ind,
+                }))}
+                buttonClassName="w-full h-11 rounded-xl"
+              />
+
+              {!isPresetIndustry && (
+                <input
+                  type="text"
+                  value={industry === "Other" ? "" : industry}
+                  onChange={(e) => setIndustry(e.target.value)}
+                  maxLength={100}
+                  placeholder="Enter your custom industry (e.g. AgriTech, ClimateTech, SpaceTech)..."
+                  className="w-full h-11 px-3.5 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-800 focus:border-primary-600 focus:ring-4 focus:ring-primary-100 outline-none"
+                />
+              )}
             </div>
 
             {/* Description */}
             <div>
               <div className="flex justify-between items-center mb-1.5">
                 <label className="text-xs font-bold text-slate-700">
-                  About the Company & Culture
+                  About the Company &amp; Culture
                 </label>
 
                 <span className="text-[11px] text-slate-400 font-mono">
