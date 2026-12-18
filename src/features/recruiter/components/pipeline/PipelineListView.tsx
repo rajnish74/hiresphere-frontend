@@ -28,8 +28,8 @@ export const PipelineListView: React.FC<Props> = ({
   const { blindMode } = useBlindMode();
 
   return (
-    <div className="flex-1 overflow-y-auto bg-white rounded-2xl border border-slate-200/80 shadow-xs">
-      <table className="w-full text-left text-xs">
+    <div className="flex-1 overflow-x-auto overflow-y-auto bg-white rounded-2xl border border-slate-200/80 shadow-xs">
+      <table className="w-full min-w-[640px] text-left text-xs">
         <thead className="bg-slate-50/70 border-b border-slate-100 text-slate-400 font-bold uppercase tracking-wider text-[10px] sticky top-0 z-10">
           <tr>
             <th className="py-3 px-5">Candidate</th>

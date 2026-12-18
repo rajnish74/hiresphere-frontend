@@ -28,6 +28,12 @@
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+    overscroll-behavior-y: none;
+  }
   body {
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
@@ -213,8 +219,4 @@
   .no-print {
     display: none !important;
   }
-}
-
-html, body {
-  overscroll-behavior-y: none;
 }
