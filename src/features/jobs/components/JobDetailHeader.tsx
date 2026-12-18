@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
+import { SmartAvatar } from "@/components/common/SmartAvatar";
+import { mediaService } from "@/services/mediaService";
 import { daysUntil, humanizeEnum, initials } from "@/lib/format";
 import type { JobDetailData } from "../types";
 import type { ApplyMode } from "../hooks/useJobActions";
@@ -97,9 +99,16 @@ export const JobDetailHeader: React.FC<JobDetailHeaderProps> = (props) => {
     <Card className="space-y-5 p-5 shadow-xs sm:p-8">
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
         <div className="flex items-start gap-4 sm:gap-5">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary-600 text-xl font-extrabold text-white shadow-md">
-            {initials(job.company)}
-          </div>
+          <SmartAvatar
+            src={
+              job.companyInfo.id
+                ? mediaService.companyLogoUrlFor(job.companyInfo.id)
+                : null
+            }
+            initials={initials(job.company)}
+            alt={job.company}
+            className="h-14 w-14 rounded-2xl bg-primary-600 text-xl font-extrabold text-white shadow-md"
+          />
 
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">

@@ -23,6 +23,8 @@ import {
   Send,
 } from "lucide-react";
 import { HireSphereLogo } from "../common/HireSphereLogo";
+import { SmartAvatar } from "../common/SmartAvatar";
+import { mediaService } from "@/services/mediaService";
 
 interface RecruiterSidebarProps {
   onClose?: () => void;
@@ -172,9 +174,12 @@ export const RecruiterSidebar: React.FC<RecruiterSidebarProps> = ({
 
         <div className="p-3 mx-3 my-3 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0 pr-2">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-primary-600 to-violet-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs">
-              {companyInitials}
-            </div>
+            <SmartAvatar
+              src={companyId ? mediaService.companyLogoUrlFor(companyId) : null}
+              initials={companyInitials}
+              alt={companyName}
+              className="w-8 h-8 rounded-xl bg-gradient-to-tr from-primary-600 to-violet-600 text-white font-bold text-xs shadow-2xs"
+            />
             <div className="min-w-0">
               <h4 className="text-xs font-bold text-slate-900 truncate">
                 {companyName}

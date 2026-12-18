@@ -1,6 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Card } from "@/components/ui/Card";
+import { SmartAvatar } from "@/components/common/SmartAvatar";
+import { mediaService } from "@/services/mediaService";
 import { MapPin, Building2, Globe, CheckCircle2 } from "lucide-react";
 import type { CompanyInfo } from "../types";
 
@@ -11,7 +13,6 @@ interface JobCompanySidebarProps {
 export const JobCompanySidebar: React.FC<JobCompanySidebarProps> = ({
   company,
 }) => {
-  // Dynamic initials (e.g. "Acme Technologies" -> "AC", "Google" -> "GO")
   const initials = company?.name
     ? company.name
         .split(" ")
@@ -29,9 +30,12 @@ export const JobCompanySidebar: React.FC<JobCompanySidebarProps> = ({
       </h3>
 
       <div className="flex items-center gap-3.5">
-        <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-primary-600 to-violet-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-xs">
-          {initials}
-        </div>
+        <SmartAvatar
+          src={company.id ? mediaService.companyLogoUrlFor(company.id) : null}
+          initials={initials}
+          alt={company.name}
+          className="w-12 h-12 rounded-xl bg-gradient-to-tr from-primary-600 to-violet-600 text-white font-extrabold text-sm shadow-xs"
+        />
         <div>
           <h4 className="text-xs font-bold text-slate-900">
             {company.id ? (
