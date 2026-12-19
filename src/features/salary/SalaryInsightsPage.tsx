@@ -73,7 +73,7 @@ export const SalaryInsightsPage: React.FC = () => {
         </p>
       </div>
 
-      <Card className="space-y-4 p-4 sm:p-5 shadow-xs">
+      <Card className="space-y-4 p-4 shadow-xs sm:p-5">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -82,7 +82,7 @@ export const SalaryInsightsPage: React.FC = () => {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Role keyword (e.g. Backend, DevOps)"
-              className="h-10 w-full rounded-xl border border-slate-200 pl-9 pr-3 text-xs text-slate-900 focus:border-primary-500 focus:outline-none"
+              className="h-10 w-full rounded-xl border border-slate-200 pl-9 pr-3 text-sm text-slate-900 focus:border-primary-500 focus:outline-none sm:text-xs"
             />
           </div>
 
@@ -93,20 +93,20 @@ export const SalaryInsightsPage: React.FC = () => {
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="City (e.g. Bengaluru, Pune)"
-              className="h-10 w-full rounded-xl border border-slate-200 pl-9 pr-3 text-xs text-slate-900 focus:border-primary-500 focus:outline-none"
+              className="h-10 w-full rounded-xl border border-slate-200 pl-9 pr-3 text-sm text-slate-900 focus:border-primary-500 focus:outline-none sm:text-xs"
             />
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex rounded-xl border border-slate-200 bg-slate-50 p-0.5">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <div className="flex max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-0.5">
               {WORK_MODES.map((m) => (
                 <button
                   key={m.value || "ALL"}
                   type="button"
                   onClick={() => setWorkMode(m.value)}
-                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                     workMode === m.value
                       ? "bg-primary-600 text-white shadow-2xs"
                       : "text-slate-600 hover:text-slate-900"
@@ -117,13 +117,13 @@ export const SalaryInsightsPage: React.FC = () => {
               ))}
             </div>
 
-            <div className="flex rounded-xl border border-slate-200 bg-slate-50 p-0.5">
+            <div className="flex max-w-full overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-0.5">
               {EXP_BANDS.map((b) => (
                 <button
                   key={b.key}
                   type="button"
                   onClick={() => setExpKey(b.key)}
-                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                     expKey === b.key
                       ? "bg-slate-900 text-white shadow-2xs"
                       : "text-slate-600 hover:text-slate-900"
@@ -139,7 +139,7 @@ export const SalaryInsightsPage: React.FC = () => {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-slate-500 hover:text-primary-600"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap text-xs font-semibold text-slate-500 hover:text-primary-600"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Reset
             </button>

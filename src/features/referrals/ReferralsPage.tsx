@@ -41,7 +41,7 @@ export const ReferralsPage: React.FC = () => {
         </p>
       </div>
 
-      <Card className="space-y-4 border-indigo-200/80 bg-indigo-50/40 p-6 shadow-xs">
+      <Card className="space-y-4 border-indigo-200/80 bg-indigo-50/40 p-5 shadow-xs sm:p-6">
         <div className="flex items-center gap-2.5 text-xs">
           <TicketCheck className="h-5 w-5 shrink-0 text-indigo-600" />
           <div>
@@ -52,18 +52,18 @@ export const ReferralsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-col gap-2.5 sm:flex-row">
           <input
             value={codeInput}
             onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
             placeholder="REF-XXXXXXXX"
-            className="h-11 flex-1 rounded-xl border border-slate-200 bg-white px-3.5 font-mono text-xs uppercase focus:border-primary-500 focus:outline-none"
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-mono text-sm uppercase text-slate-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 sm:flex-1 sm:text-xs"
           />
           <Button
             type="button"
             disabled={claim.isPending || !codeInput.trim()}
             onClick={() => claim.mutate()}
-            className="h-11 cursor-pointer rounded-xl px-5 text-xs font-semibold"
+            className="h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-xl px-5 text-xs font-semibold"
           >
             {claim.isPending ? (
               <Loader2 className="h-4 w-4 animate-spin" />
