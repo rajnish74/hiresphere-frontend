@@ -5,6 +5,7 @@ import {
   Activity,
   Briefcase,
   Building2,
+  CreditCard,
   ExternalLink,
   FileCheck2,
   Flag,
@@ -33,6 +34,7 @@ const MENU_GROUPS = [
       { label: "Companies", icon: Building2, path: "/admin/companies" },
       { label: "Job Reports", icon: Flag, path: "/admin/reports" },
       { label: "Placements", icon: FileCheck2, path: "/admin/applications" },
+      { label: "Billing & Revenue", icon: CreditCard, path: "/admin/billing" },
     ],
   },
   {

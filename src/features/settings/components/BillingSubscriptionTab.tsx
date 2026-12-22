@@ -1,129 +1,126 @@
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CreditCard, Receipt, ShieldCheck } from "lucide-react";
+import { CreditCard, Download, Receipt, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import {
   subscriptionService,
   type CreateOrderResponse,
-  type SubscriptionOverviewDto,
+  type PaymentLedgerItemDto,
 } from "@/services/subscriptionService";
 import { getErrorMessage } from "@/lib/errors";
 import { PlanTierCard } from "./PlanTierCard";
 import { SimulatedCheckoutModal } from "./SimulatedCheckoutModal";
 
-declare global {
-  interface Window {
-    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
-  }
-}
-
-function loadRazorpayScript(): Promise<boolean> {
-  if (window.Razorpay) return Promise.resolve(true);
-  return new Promise((resolve) => {
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
-}
-
-function openRazorpayModal(
-  order: CreateOrderResponse,
-  companyName: string,
-): Promise<{
-  razorpay_order_id: string;
-  razorpay_payment_id: string;
-  razorpay_signature: string;
-}> {
-  return new Promise((resolve, reject) => {
-    if (!window.Razorpay) {
-      reject(new Error("Razorpay Checkout SDK could not be loaded."));
-      return;
-    }
-    const rzp = new window.Razorpay({
-      key: order.keyId,
-      amount: order.amountPaise,
-      currency: order.currency,
-      name: "HireSphere",
-      description: `${order.planCode} Plan (${order.billingCycle}) — ${companyName}`,
-      order_id: order.orderId,
-      handler: (response: {
-        razorpay_order_id: string;
-        razorpay_payment_id: string;
-        razorpay_signature: string;
-      }) => resolve(response),
-      modal: {
-        ondismiss: () => reject(new Error("Payment checkout cancelled.")),
-      },
-      theme: { color: "#4f46e5" },
-    });
-    rzp.open();
-  });
-}
-
 export const BillingSubscriptionTab: React.FC = () => {
   const queryClient = useQueryClient();
   const [cycle, setCycle] = useState<"MONTHLY" | "YEARLY">("MONTHLY");
   const [pendingPlan, setPendingPlan] = useState<string | null>(null);
-  const [simOrder, setSimOrder] = useState<CreateOrderResponse | null>(null);
-  const [isVerifyingSim, setIsVerifyingSim] = useState(false);
+  const [activeOrder, setActiveOrder] = useState<CreateOrderResponse | null>(
+    null,
+  );
+  const [isSubmittingCheckout, setIsSubmittingCheckout] = useState(false);
+  const [downloadingId, setDownloadingId] = useState<number | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["recruiter", "subscription"],
     queryFn: subscriptionService.getOverview,
   });
 
-  const upgradeMutation = useMutation({
-    mutationFn: async (
-      planCode: string,
-    ): Promise<SubscriptionOverviewDto | null> => {
-      if (planCode.toUpperCase() === "FREE") {
-        return subscriptionService.changePlan("FREE", cycle);
-      }
+  const { data: payments = [] } = useQuery({
+    queryKey: ["recruiter", "subscription", "payments"],
+    queryFn: subscriptionService.listPayments,
+  });
 
-      const idempotencyKey =
-        typeof crypto !== "undefined" && crypto.randomUUID
-          ? `hs_${crypto.randomUUID()}`
-          : `hs_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  const refreshBilling = () => {
+    queryClient.invalidateQueries({ queryKey: ["recruiter", "subscription"] });
+    queryClient.invalidateQueries({
+      queryKey: ["recruiter", "subscription", "payments"],
+    });
+  };
 
+  const changeMutation = useMutation({
+    mutationFn: (planCode: string) =>
+      subscriptionService.changePlan(planCode, cycle),
+    onMutate: (planCode) => setPendingPlan(planCode),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(["recruiter", "subscription"], updated);
+      toast.success(`Plan updated to ${updated.planName}!`);
+      refreshBilling();
+    },
+    onError: (err) =>
+      toast.error(getErrorMessage(err, "Could not update subscription plan.")),
+    onSettled: () => setPendingPlan(null),
+  });
+
+  const handleSelectPlan = async (planCode: string) => {
+    if (planCode === "FREE") {
+      changeMutation.mutate(planCode);
+      return;
+    }
+
+    setPendingPlan(planCode);
+    try {
+      const idempotencyKey = `sub_${planCode}_${cycle}_${Date.now()}`;
       const order = await subscriptionService.createOrder(
         planCode,
         cycle,
         idempotencyKey,
       );
+      setActiveOrder(order);
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Could not start checkout."));
+    } finally {
+      setPendingPlan(null);
+    }
+  };
 
-      if (order.simulatedTestMode || !order.keyId) {
-        setSimOrder(order);
-        return null;
-      }
-
-      const loaded = await loadRazorpayScript();
-      if (!loaded) {
-        throw new Error("Could not load Razorpay Checkout script.");
-      }
-
-      const checkoutRes = await openRazorpayModal(
-        order,
-        data?.companyName ?? "Workspace",
-      );
-
-      return subscriptionService.verifyPayment({
-        razorpayOrderId: checkoutRes.razorpay_order_id,
-        razorpayPaymentId: checkoutRes.razorpay_payment_id,
-        razorpaySignature: checkoutRes.razorpay_signature,
+  const handleCheckoutSuccess = async (method: string) => {
+    if (!activeOrder) return;
+    setIsSubmittingCheckout(true);
+    try {
+      const updated = await subscriptionService.verifyPayment({
+        razorpayOrderId: activeOrder.orderId,
+        razorpayPaymentId: `pay_test_${method.toLowerCase()}_${Date.now()}`,
+        razorpaySignature: "simulated_test_signature",
       });
-    },
-    onMutate: (planCode) => setPendingPlan(planCode),
-    onSuccess: (updated) => {
-      if (!updated) return;
       queryClient.setQueryData(["recruiter", "subscription"], updated);
-      toast.success(`Plan activated: ${updated.planName} (Test Mode)!`);
-    },
-    onError: (err) =>
-      toast.error(getErrorMessage(err, "Could not complete plan upgrade.")),
-    onSettled: () => setPendingPlan(null),
-  });
+      setActiveOrder(null);
+      refreshBilling();
+      toast.success(
+        `Payment successful! ${updated.planName} activated & invoice email sent.`,
+      );
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Payment verification failed."));
+    } finally {
+      setIsSubmittingCheckout(false);
+    }
+  };
+
+  const handleCheckoutFailure = async (reason: string) => {
+    if (!activeOrder) return;
+    setIsSubmittingCheckout(true);
+    try {
+      await subscriptionService.failPayment(activeOrder.orderId, reason);
+      refreshBilling();
+      toast.error("Payment marked FAILED & notification email sent.");
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Could not record payment failure."));
+    } finally {
+      setIsSubmittingCheckout(false);
+      setActiveOrder(null);
+    }
+  };
+
+  const handleDownloadInvoice = async (item: PaymentLedgerItemDto) => {
+    setDownloadingId(item.id);
+    try {
+      await subscriptionService.downloadInvoicePdf(item.id, item.invoiceNumber);
+    } catch (err) {
+      toast.error(getErrorMessage(err, "Could not download PDF invoice."));
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   if (isLoading || !data) {
     return <div className="h-56 animate-pulse rounded-2xl bg-slate-100" />;
@@ -158,70 +155,61 @@ export const BillingSubscriptionTab: React.FC = () => {
 
           <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Razorpay Test Mode
+            Test Mode (No Real Charge)
           </span>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-100 bg-slate-50 p-3 space-y-1.5">
-            <div className="flex items-center justify-between text-[11px] font-semibold">
-              <span className="text-slate-600">Active Job Posts</span>
-              <span className="text-slate-900">
-                {data.activeJobsUsed} / {data.maxActiveJobs}
-              </span>
-            </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+          <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
+            <p className="text-[11px] font-semibold text-slate-500">
+              Active Jobs Used
+            </p>
+            <p className="mt-1 text-base font-extrabold text-slate-900">
+              {data.activeJobsUsed} / {data.maxActiveJobs}
+            </p>
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
               <div
-                className={`h-full rounded-full ${
-                  jobPct >= 90 ? "bg-rose-500" : "bg-indigo-600"
-                }`}
+                className="h-full rounded-full bg-indigo-600"
                 style={{ width: `${jobPct}%` }}
               />
             </div>
           </div>
-
           <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
             <p className="text-[11px] font-semibold text-slate-500">
-              Total Applications
+              Team Seats
             </p>
-            <p className="mt-1 text-lg font-black text-slate-900">
-              {data.totalApplicationsCount}
+            <p className="mt-1 text-base font-extrabold text-slate-900">
+              {data.maxTeamSeats}
             </p>
           </div>
-
           <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
             <p className="text-[11px] font-semibold text-slate-500">
-              Interviews &amp; AI Limit
+              Monthly AI Credits
             </p>
-            <p className="mt-1 text-lg font-black text-slate-900">
-              {data.interviewsScheduledCount}{" "}
-              <span className="text-xs font-semibold text-slate-500">
-                · {data.maxMonthlyAiCredits.toLocaleString("en-IN")} AI/mo
-              </span>
+            <p className="mt-1 text-base font-extrabold text-slate-900">
+              {data.maxMonthlyAiCredits.toLocaleString()}
             </p>
           </div>
         </div>
       </section>
 
-      {/* Billing Cycle Toggle + 3-Tier Cards */}
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="text-sm font-bold text-slate-900">
-            Choose Workspace Plan
-          </h4>
-          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs font-bold">
-            {(["MONTHLY", "YEARLY"] as const).map((option) => (
+      {/* Billing Cycle Toggle + Plan Cards */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h4 className="text-sm font-bold text-slate-900">Available Plans</h4>
+          <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 text-xs font-semibold">
+            {(["MONTHLY", "YEARLY"] as const).map((opt) => (
               <button
-                key={option}
+                key={opt}
                 type="button"
-                onClick={() => setCycle(option)}
-                className={`cursor-pointer rounded-lg px-3 py-1 transition ${
-                  cycle === option
-                    ? "bg-white text-slate-900 shadow-2xs"
+                onClick={() => setCycle(opt)}
+                className={`cursor-pointer rounded-lg px-3 py-1 transition-colors ${
+                  cycle === opt
+                    ? "bg-white text-indigo-700 shadow-2xs"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
-                {option === "MONTHLY" ? "Monthly" : "Yearly (-20%)"}
+                {opt === "MONTHLY" ? "Monthly" : "Yearly (Save 20%)"}
               </button>
             ))}
           </div>
@@ -233,87 +221,102 @@ export const BillingSubscriptionTab: React.FC = () => {
               key={plan.code}
               plan={plan}
               cycle={cycle}
-              isCurrent={
-                data.planCode === plan.code && data.billingCycle === cycle
-              }
-              isUpdating={
-                upgradeMutation.isPending && pendingPlan === plan.code
-              }
-              onSelect={(code) => upgradeMutation.mutate(code)}
+              isCurrent={data.planCode === plan.code}
+              isUpdating={pendingPlan === plan.code}
+              onSelect={() => handleSelectPlan(plan.code)}
             />
           ))}
         </div>
-      </div>
+      </section>
 
-      {/* Audit / Billing History */}
-      {data.history.length > 0 && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3">
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
-            <Receipt className="h-4 w-4 text-slate-500" />
-            Billing &amp; Plan History
+      {/* Payment Transactions & PDF Invoices */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3">
+        <div className="flex items-center gap-2">
+          <Receipt className="h-4 w-4 text-indigo-600" />
+          <h4 className="text-sm font-bold text-slate-900">
+            Payments &amp; PDF Invoices
+          </h4>
+        </div>
+
+        {payments.length === 0 ? (
+          <p className="text-xs text-slate-500">
+            No checkout payments yet. Upgrade to Pro or Enterprise to generate
+            your first PDF invoice.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-100 text-[11px] uppercase text-slate-400">
+                  <th className="py-2 pr-3">Invoice</th>
+                  <th className="py-2 pr-3">Plan</th>
+                  <th className="py-2 pr-3">Amount</th>
+                  <th className="py-2 pr-3">Status</th>
+                  <th className="py-2 pr-3">Date</th>
+                  <th className="py-2 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {payments.map((p) => (
+                  <tr key={p.id}>
+                    <td className="py-2.5 pr-3 font-mono font-semibold text-slate-800">
+                      {p.invoiceNumber}
+                    </td>
+                    <td className="py-2.5 pr-3 font-medium text-slate-700">
+                      {p.planCode} ({p.billingCycle})
+                    </td>
+                    <td className="py-2.5 pr-3 font-bold text-slate-900">
+                      ₹{p.amountInr.toLocaleString("en-IN")}
+                    </td>
+                    <td className="py-2.5 pr-3">
+                      <span
+                        className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                          p.status === "PAID"
+                            ? "bg-emerald-50 text-emerald-700"
+                            : p.status === "FAILED"
+                              ? "bg-rose-50 text-rose-700"
+                              : "bg-amber-50 text-amber-700"
+                        }`}
+                      >
+                        {p.status}
+                      </span>
+                    </td>
+                    <td className="py-2.5 pr-3 text-slate-500">
+                      {new Date(p.paidAt || p.createdAt).toLocaleDateString()}
+                    </td>
+                    <td className="py-2.5 text-right">
+                      {p.status === "PAID" ? (
+                        <button
+                          type="button"
+                          disabled={downloadingId === p.id}
+                          onClick={() => handleDownloadInvoice(p)}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          {downloadingId === p.id
+                            ? "Downloading..."
+                            : "Invoice PDF"}
+                        </button>
+                      ) : (
+                        <span className="text-[11px] text-slate-400">—</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
+        )}
+      </section>
 
-          <div className="divide-y divide-slate-100">
-            {data.history.map((ev) => (
-              <div
-                key={ev.id}
-                className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
-              >
-                <div>
-                  <p className="font-semibold text-slate-800">
-                    {ev.fromPlan ? `${ev.fromPlan} → ${ev.toPlan}` : ev.toPlan}{" "}
-                    <span className="text-[11px] font-medium text-slate-400">
-                      ({ev.billingCycle})
-                    </span>
-                  </p>
-                  {ev.note && (
-                    <p className="text-[11px] text-slate-500">{ev.note}</p>
-                  )}
-                </div>
-                <div className="text-right">
-                  <p className="font-bold text-slate-900">
-                    ₹{ev.amountInr.toLocaleString("en-IN")}
-                  </p>
-                  <p className="text-[10px] text-slate-400">
-                    {new Date(ev.createdAt).toLocaleString()}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Razorpay-style Simulated Test Checkout Modal */}
-      {simOrder && (
+      {activeOrder && (
         <SimulatedCheckoutModal
-          order={simOrder}
+          order={activeOrder}
           companyName={data.companyName}
-          isSubmitting={isVerifyingSim}
-          onClose={() => setSimOrder(null)}
-          onSimulateFailure={(reason) => {
-            setSimOrder(null);
-            toast.error(`Payment failed: ${reason}`);
-          }}
-          onConfirmSuccess={async (method) => {
-            setIsVerifyingSim(true);
-            try {
-              const updated = await subscriptionService.verifyPayment({
-                razorpayOrderId: simOrder.orderId,
-                razorpayPaymentId: `pay_test_${method.toLowerCase()}_${Date.now()}`,
-                razorpaySignature: "simulated_test_signature",
-              });
-              queryClient.setQueryData(["recruiter", "subscription"], updated);
-              setSimOrder(null);
-              toast.success(
-                `Payment verified! ${updated.planName} is now active.`,
-              );
-            } catch (err) {
-              toast.error(getErrorMessage(err, "Payment verification failed."));
-            } finally {
-              setIsVerifyingSim(false);
-            }
-          }}
+          isSubmitting={isSubmittingCheckout}
+          onConfirmSuccess={handleCheckoutSuccess}
+          onSimulateFailure={handleCheckoutFailure}
+          onClose={() => setActiveOrder(null)}
         />
       )}
     </div>

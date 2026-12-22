@@ -297,6 +297,11 @@ const AdminEmailLogsPage = page(
   "AdminEmailLogsPage",
 );
 
+// Admin Billing
+const AdminBillingPage = lazy(
+  () => import("./features/admin/pages/AdminBillingPage"),
+);
+
 // Misc
 const NotFoundPage = page(() => import("./pages/NotFoundPage"), "NotFoundPage");
 
@@ -576,7 +581,11 @@ export default function App() {
                   path="/admin/email-logs"
                   element={<AdminEmailLogsPage />}
                 />
+
                 <Route path="/admin/outbox" element={<AdminOutboxPage />} />
+
+                {/* Admin Billing */}
+                <Route path="/admin/billing" element={<AdminBillingPage />} />
 
                 <Route path="/admin/settings" element={<SettingsPage />} />
               </Route>

@@ -43,7 +43,7 @@ export interface SubscriptionOverviewDto {
   history: SubscriptionEventDto[];
 }
 
-export interface CreateOrderResponse {
+export interface CreateOrderResponseDto {
   orderId: string;
   amountPaise: number;
   currency: string;
@@ -51,6 +51,34 @@ export interface CreateOrderResponse {
   planCode: string;
   billingCycle: string;
   simulatedTestMode: boolean;
+}
+export type CreateOrderResponse = CreateOrderResponseDto;
+
+export interface PaymentLedgerItemDto {
+  id: number;
+  invoiceNumber: string;
+  companyId: number;
+  companyName: string;
+  planCode: string;
+  billingCycle: string;
+  amountInr: number;
+  currency: string;
+  razorpayOrderId: string;
+  razorpayPaymentId: string | null;
+  status: "CREATED" | "PAID" | "FAILED" | string;
+  createdAt: string;
+  paidAt: string | null;
+}
+
+function triggerBlobDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 export const subscriptionService = {
@@ -76,8 +104,8 @@ export const subscriptionService = {
     planCode: string,
     billingCycle: "MONTHLY" | "YEARLY",
     idempotencyKey: string,
-  ): Promise<CreateOrderResponse> {
-    const res = await apiClient.post<{ data: CreateOrderResponse }>(
+  ): Promise<CreateOrderResponseDto> {
+    const res = await apiClient.post<{ data: CreateOrderResponseDto }>(
       "/recruiter/subscription/orders",
       { planCode, billingCycle },
       { headers: { "Idempotency-Key": idempotencyKey } },
@@ -95,5 +123,34 @@ export const subscriptionService = {
       payload,
     );
     return res.data.data;
+  },
+
+  async failPayment(
+    razorpayOrderId: string,
+    reason?: string,
+  ): Promise<PaymentLedgerItemDto> {
+    const res = await apiClient.post<{ data: PaymentLedgerItemDto }>(
+      "/recruiter/subscription/fail",
+      { razorpayOrderId, reason: reason ?? "Payment failed in checkout" },
+    );
+    return res.data.data;
+  },
+
+  async listPayments(): Promise<PaymentLedgerItemDto[]> {
+    const res = await apiClient.get<{ data: PaymentLedgerItemDto[] }>(
+      "/recruiter/subscription/payments",
+    );
+    return res.data.data;
+  },
+
+  async downloadInvoicePdf(
+    paymentId: number,
+    invoiceNumber: string,
+  ): Promise<void> {
+    const res = await apiClient.get<Blob>(
+      `/recruiter/subscription/invoices/${paymentId}/pdf`,
+      { responseType: "blob" },
+    );
+    triggerBlobDownload(res.data, `${invoiceNumber}.pdf`);
   },
 };
