@@ -9,6 +9,7 @@ import {
 } from "@/services/subscriptionService";
 import { getErrorMessage } from "@/lib/errors";
 import { PlanTierCard } from "./PlanTierCard";
+import { SimulatedCheckoutModal } from "./SimulatedCheckoutModal";
 
 declare global {
   interface Window {
@@ -65,6 +66,8 @@ export const BillingSubscriptionTab: React.FC = () => {
   const queryClient = useQueryClient();
   const [cycle, setCycle] = useState<"MONTHLY" | "YEARLY">("MONTHLY");
   const [pendingPlan, setPendingPlan] = useState<string | null>(null);
+  const [simOrder, setSimOrder] = useState<CreateOrderResponse | null>(null);
+  const [isVerifyingSim, setIsVerifyingSim] = useState(false);
 
   const { data, isLoading } = useQuery({
     queryKey: ["recruiter", "subscription"],
@@ -72,7 +75,9 @@ export const BillingSubscriptionTab: React.FC = () => {
   });
 
   const upgradeMutation = useMutation({
-    mutationFn: async (planCode: string): Promise<SubscriptionOverviewDto> => {
+    mutationFn: async (
+      planCode: string,
+    ): Promise<SubscriptionOverviewDto | null> => {
       if (planCode.toUpperCase() === "FREE") {
         return subscriptionService.changePlan("FREE", cycle);
       }
@@ -89,12 +94,8 @@ export const BillingSubscriptionTab: React.FC = () => {
       );
 
       if (order.simulatedTestMode || !order.keyId) {
-        const fakePayId = `pay_test_${Date.now()}`;
-        return subscriptionService.verifyPayment({
-          razorpayOrderId: order.orderId,
-          razorpayPaymentId: fakePayId,
-          razorpaySignature: "simulated_test_signature",
-        });
+        setSimOrder(order);
+        return null;
       }
 
       const loaded = await loadRazorpayScript();
@@ -115,6 +116,7 @@ export const BillingSubscriptionTab: React.FC = () => {
     },
     onMutate: (planCode) => setPendingPlan(planCode),
     onSuccess: (updated) => {
+      if (!updated) return;
       queryClient.setQueryData(["recruiter", "subscription"], updated);
       toast.success(`Plan activated: ${updated.planName} (Test Mode)!`);
     },
@@ -280,6 +282,39 @@ export const BillingSubscriptionTab: React.FC = () => {
             ))}
           </div>
         </section>
+      )}
+
+      {/* Razorpay-style Simulated Test Checkout Modal */}
+      {simOrder && (
+        <SimulatedCheckoutModal
+          order={simOrder}
+          companyName={data.companyName}
+          isSubmitting={isVerifyingSim}
+          onClose={() => setSimOrder(null)}
+          onSimulateFailure={(reason) => {
+            setSimOrder(null);
+            toast.error(`Payment failed: ${reason}`);
+          }}
+          onConfirmSuccess={async (method) => {
+            setIsVerifyingSim(true);
+            try {
+              const updated = await subscriptionService.verifyPayment({
+                razorpayOrderId: simOrder.orderId,
+                razorpayPaymentId: `pay_test_${method.toLowerCase()}_${Date.now()}`,
+                razorpaySignature: "simulated_test_signature",
+              });
+              queryClient.setQueryData(["recruiter", "subscription"], updated);
+              setSimOrder(null);
+              toast.success(
+                `Payment verified! ${updated.planName} is now active.`,
+              );
+            } catch (err) {
+              toast.error(getErrorMessage(err, "Payment verification failed."));
+            } finally {
+              setIsVerifyingSim(false);
+            }
+          }}
+        />
       )}
     </div>
   );
