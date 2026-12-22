@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { RecruiterJobsTable } from "../components/dashboard/RecruiterJobsTable";
@@ -18,7 +18,7 @@ export const ManageJobsPage: React.FC = () => {
   const [jobs, setJobs] = useState<JobSummaryResponse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchJobs = async () => {
+  const fetchJobs = useCallback(async () => {
     setIsLoading(true);
     try {
       const res = await recruiterService.listJobs(undefined, 0, 100);
@@ -30,11 +30,18 @@ export const ManageJobsPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchJobs();
-  }, []);
+    const onRealtime = () => {
+      void fetchJobs();
+    };
+    window.addEventListener("hiresphere:realtime-sync", onRealtime);
+    return () => {
+      window.removeEventListener("hiresphere:realtime-sync", onRealtime);
+    };
+  }, [fetchJobs]);
 
   const publishedCount = jobs.filter((j) => j.status === "PUBLISHED").length;
   const draftCount = jobs.filter((j) => j.status === "DRAFT").length;

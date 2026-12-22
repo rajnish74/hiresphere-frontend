@@ -11,10 +11,11 @@ interface StreamTicketEnvelope {
 }
 
 /**
- * Connects once per authenticated session to the backend SSE stream
- * (/api/v1/notifications/stream). Whenever the server nudges this user
- * (application status change, interview proposed/confirmed, new notification),
- * all currently mounted TanStack queries silently refetch — zero page refresh.
+ * Connects once per authenticated session to /api/v1/notifications/stream.
+ * Refetches active TanStack queries and notifies manual useState pages on:
+ *  - incoming SSE "notification" events
+ *  - SSE reconnect after a drop (catches up missed events)
+ *  - browser tab becoming visible again
  */
 export function useRealtimeSync() {
   const { isAuthenticated, user } = useAuth();
@@ -24,9 +25,15 @@ export function useRealtimeSync() {
     if (!isAuthenticated || !user?.id) return;
 
     let cancelled = false;
+    let hasConnectedOnce = false;
     let source: EventSource | null = null;
     let retryTimer: number | null = null;
     let retryDelayMs = 2_000;
+
+    const triggerSync = () => {
+      queryClient.invalidateQueries({ refetchType: "active" });
+      window.dispatchEvent(new CustomEvent("hiresphere:realtime-sync"));
+    };
 
     const connect = async () => {
       if (cancelled) return;
@@ -42,12 +49,15 @@ export function useRealtimeSync() {
 
         source.addEventListener("ready", () => {
           retryDelayMs = 2_000;
+          if (hasConnectedOnce) {
+            // Reconnected after a drop — catch up any missed updates
+            triggerSync();
+          }
+          hasConnectedOnce = true;
         });
 
         source.addEventListener("notification", () => {
-          // Only refetches queries currently active on screen (fast & lightweight)
-          queryClient.invalidateQueries({ refetchType: "active" });
-          window.dispatchEvent(new CustomEvent("hiresphere:realtime-sync"));
+          triggerSync();
         });
 
         source.onerror = () => {
@@ -66,10 +76,18 @@ export function useRealtimeSync() {
       }
     };
 
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        window.dispatchEvent(new CustomEvent("hiresphere:realtime-sync"));
+      }
+    };
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
     connect();
 
     return () => {
       cancelled = true;
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       if (retryTimer !== null) window.clearTimeout(retryTimer);
       source?.close();
     };

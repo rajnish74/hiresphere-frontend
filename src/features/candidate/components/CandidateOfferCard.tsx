@@ -52,9 +52,11 @@ export const CandidateOfferCard: React.FC<CandidateOfferCardProps> = ({
       void queryClient.invalidateQueries({ queryKey });
       void queryClient.invalidateQueries({ queryKey: ["applications"] });
       void queryClient.invalidateQueries({ queryKey: ["candidate"] });
+      window.dispatchEvent(new CustomEvent("hiresphere:realtime-sync"));
       toast.info("Offer declined");
       setShowDecline(false);
     },
+
     onError: (err) =>
       toast.error(getErrorMessage(err, "Could not decline offer")),
   });

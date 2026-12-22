@@ -107,6 +107,13 @@ export const RecruiterDashboardPage: React.FC = () => {
 
   useEffect(() => {
     fetchDashboardData();
+    const onRealtime = () => {
+      void fetchDashboardData();
+    };
+    window.addEventListener("hiresphere:realtime-sync", onRealtime);
+    return () => {
+      window.removeEventListener("hiresphere:realtime-sync", onRealtime);
+    };
   }, [fetchDashboardData]);
 
   // Real Database Metrics

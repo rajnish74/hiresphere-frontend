@@ -15,9 +15,13 @@ import type {
   SalaryPeriod,
   JobResponse,
 } from "../types";
+import { useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/queryKeys";
 
 export const PostJobPage: React.FC = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
   const { id } = useParams<{ id?: string }>();
   const isEditMode = Boolean(id);
 
@@ -136,6 +140,7 @@ export const PostJobPage: React.FC = () => {
   };
 
   // Save as Draft
+  // Save as Draft
   const handleSaveDraft = async () => {
     if (!validateForm()) return;
 
@@ -153,6 +158,9 @@ export const PostJobPage: React.FC = () => {
           description: "You can publish it whenever your hiring team is ready.",
         });
       }
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.public.stats });
+      window.dispatchEvent(new CustomEvent("hiresphere:realtime-sync"));
       navigate("/recruiter/jobs");
     } catch (err: any) {
       toast.error("Failed to save opening", {
@@ -188,6 +196,9 @@ export const PostJobPage: React.FC = () => {
             "The role is now active and visible to all candidates on HireSphere.",
         });
       }
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.public.stats });
+      window.dispatchEvent(new CustomEvent("hiresphere:realtime-sync"));
       navigate("/recruiter/jobs");
     } catch (err: any) {
       toast.error("Could not publish live", {

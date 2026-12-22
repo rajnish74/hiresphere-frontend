@@ -76,7 +76,14 @@ export const RecruiterCompanyPage: React.FC = () => {
   };
 
   useEffect(() => {
-    void fetchCompany();
+    fetchCompany();
+    const onRealtime = () => {
+      void fetchCompany();
+    };
+    window.addEventListener("hiresphere:realtime-sync", onRealtime);
+    return () => {
+      window.removeEventListener("hiresphere:realtime-sync", onRealtime);
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
