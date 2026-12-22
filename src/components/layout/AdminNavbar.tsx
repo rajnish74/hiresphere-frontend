@@ -16,6 +16,7 @@ function getAdminSectionTitle(pathname: string): string {
   if (pathname.startsWith("/admin/ai")) return "AI Operations";
   if (pathname.startsWith("/admin/audit-logs")) return "Audit Logs";
   if (pathname.startsWith("/admin/email-logs")) return "Email Logs";
+  if (pathname.startsWith("/admin/outbox")) return "Outbox & DLQ";
   if (pathname.startsWith("/admin/settings")) return "Account Settings";
   return "Overview";
 }

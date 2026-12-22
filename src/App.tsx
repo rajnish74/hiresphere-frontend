@@ -23,6 +23,8 @@ import { RecruiterOnboardingPage } from "@/features/onboarding/RecruiterOnboardi
 import { CandidateOnboardingPage } from "@/features/onboarding/CandidateOnboardingPage";
 import { PwaInstallBanner } from "./components/common/PwaInstallBanner";
 
+import { AdminOutboxPage } from "@/features/admin/pages/AdminOutboxPage";
+
 /**
  * Route-level code splitting. Every page is its own chunk, so a candidate
  * never downloads the recruiter kanban board and vice versa.
@@ -574,6 +576,7 @@ export default function App() {
                   path="/admin/email-logs"
                   element={<AdminEmailLogsPage />}
                 />
+                <Route path="/admin/outbox" element={<AdminOutboxPage />} />
 
                 <Route path="/admin/settings" element={<SettingsPage />} />
               </Route>

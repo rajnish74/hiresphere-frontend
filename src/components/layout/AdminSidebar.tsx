@@ -8,6 +8,7 @@ import {
   ExternalLink,
   FileCheck2,
   Flag,
+  Layers,
   LayoutDashboard,
   LogOut,
   Mail,
@@ -47,6 +48,8 @@ const MENU_GROUPS = [
       { label: "AI Operations", icon: Sparkles, path: "/admin/ai" },
       { label: "Audit Logs", icon: ScrollText, path: "/admin/audit-logs" },
       { label: "Email Logs", icon: Mail, path: "/admin/email-logs" },
+      { label: "Outbox & DLQ", icon: Layers, path: "/admin/outbox" },
+
       { label: "Settings", icon: Settings, path: "/admin/settings" },
     ],
   },
