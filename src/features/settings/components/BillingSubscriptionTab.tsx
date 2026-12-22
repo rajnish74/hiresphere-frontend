@@ -2,9 +2,64 @@ import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CreditCard, Receipt, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { subscriptionService } from "@/services/subscriptionService";
+import {
+  subscriptionService,
+  type CreateOrderResponse,
+  type SubscriptionOverviewDto,
+} from "@/services/subscriptionService";
 import { getErrorMessage } from "@/lib/errors";
 import { PlanTierCard } from "./PlanTierCard";
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+  }
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  if (window.Razorpay) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
+function openRazorpayModal(
+  order: CreateOrderResponse,
+  companyName: string,
+): Promise<{
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}> {
+  return new Promise((resolve, reject) => {
+    if (!window.Razorpay) {
+      reject(new Error("Razorpay Checkout SDK could not be loaded."));
+      return;
+    }
+    const rzp = new window.Razorpay({
+      key: order.keyId,
+      amount: order.amountPaise,
+      currency: order.currency,
+      name: "HireSphere",
+      description: `${order.planCode} Plan (${order.billingCycle}) — ${companyName}`,
+      order_id: order.orderId,
+      handler: (response: {
+        razorpay_order_id: string;
+        razorpay_payment_id: string;
+        razorpay_signature: string;
+      }) => resolve(response),
+      modal: {
+        ondismiss: () => reject(new Error("Payment checkout cancelled.")),
+      },
+      theme: { color: "#4f46e5" },
+    });
+    rzp.open();
+  });
+}
 
 export const BillingSubscriptionTab: React.FC = () => {
   const queryClient = useQueryClient();
@@ -16,16 +71,55 @@ export const BillingSubscriptionTab: React.FC = () => {
     queryFn: subscriptionService.getOverview,
   });
 
-  const changeMutation = useMutation({
-    mutationFn: (planCode: string) =>
-      subscriptionService.changePlan(planCode, cycle),
+  const upgradeMutation = useMutation({
+    mutationFn: async (planCode: string): Promise<SubscriptionOverviewDto> => {
+      if (planCode.toUpperCase() === "FREE") {
+        return subscriptionService.changePlan("FREE", cycle);
+      }
+
+      const idempotencyKey =
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? `hs_${crypto.randomUUID()}`
+          : `hs_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+
+      const order = await subscriptionService.createOrder(
+        planCode,
+        cycle,
+        idempotencyKey,
+      );
+
+      if (order.simulatedTestMode || !order.keyId) {
+        const fakePayId = `pay_test_${Date.now()}`;
+        return subscriptionService.verifyPayment({
+          razorpayOrderId: order.orderId,
+          razorpayPaymentId: fakePayId,
+          razorpaySignature: "simulated_test_signature",
+        });
+      }
+
+      const loaded = await loadRazorpayScript();
+      if (!loaded) {
+        throw new Error("Could not load Razorpay Checkout script.");
+      }
+
+      const checkoutRes = await openRazorpayModal(
+        order,
+        data?.companyName ?? "Workspace",
+      );
+
+      return subscriptionService.verifyPayment({
+        razorpayOrderId: checkoutRes.razorpay_order_id,
+        razorpayPaymentId: checkoutRes.razorpay_payment_id,
+        razorpaySignature: checkoutRes.razorpay_signature,
+      });
+    },
     onMutate: (planCode) => setPendingPlan(planCode),
     onSuccess: (updated) => {
       queryClient.setQueryData(["recruiter", "subscription"], updated);
-      toast.success(`Plan updated to ${updated.planName} (Test Mode)!`);
+      toast.success(`Plan activated: ${updated.planName} (Test Mode)!`);
     },
     onError: (err) =>
-      toast.error(getErrorMessage(err, "Could not update subscription plan.")),
+      toast.error(getErrorMessage(err, "Could not complete plan upgrade.")),
     onSettled: () => setPendingPlan(null),
   });
 
@@ -62,7 +156,7 @@ export const BillingSubscriptionTab: React.FC = () => {
 
           <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Test Mode (No Real Charge)
+            Razorpay Test Mode
           </span>
         </div>
 
@@ -140,8 +234,10 @@ export const BillingSubscriptionTab: React.FC = () => {
               isCurrent={
                 data.planCode === plan.code && data.billingCycle === cycle
               }
-              isUpdating={changeMutation.isPending && pendingPlan === plan.code}
-              onSelect={(code) => changeMutation.mutate(code)}
+              isUpdating={
+                upgradeMutation.isPending && pendingPlan === plan.code
+              }
+              onSelect={(code) => upgradeMutation.mutate(code)}
             />
           ))}
         </div>
@@ -152,7 +248,7 @@ export const BillingSubscriptionTab: React.FC = () => {
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3">
           <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
             <Receipt className="h-4 w-4 text-slate-500" />
-            Plan Change History (Test Mode)
+            Billing &amp; Plan History
           </div>
 
           <div className="divide-y divide-slate-100">

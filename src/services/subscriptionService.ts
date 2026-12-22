@@ -43,6 +43,16 @@ export interface SubscriptionOverviewDto {
   history: SubscriptionEventDto[];
 }
 
+export interface CreateOrderResponse {
+  orderId: string;
+  amountPaise: number;
+  currency: string;
+  keyId: string;
+  planCode: string;
+  billingCycle: string;
+  simulatedTestMode: boolean;
+}
+
 export const subscriptionService = {
   async getOverview(): Promise<SubscriptionOverviewDto> {
     const res = await apiClient.get<{ data: SubscriptionOverviewDto }>(
@@ -58,6 +68,31 @@ export const subscriptionService = {
     const res = await apiClient.post<{ data: SubscriptionOverviewDto }>(
       "/recruiter/subscription/change",
       { planCode, billingCycle },
+    );
+    return res.data.data;
+  },
+
+  async createOrder(
+    planCode: string,
+    billingCycle: "MONTHLY" | "YEARLY",
+    idempotencyKey: string,
+  ): Promise<CreateOrderResponse> {
+    const res = await apiClient.post<{ data: CreateOrderResponse }>(
+      "/recruiter/subscription/orders",
+      { planCode, billingCycle },
+      { headers: { "Idempotency-Key": idempotencyKey } },
+    );
+    return res.data.data;
+  },
+
+  async verifyPayment(payload: {
+    razorpayOrderId: string;
+    razorpayPaymentId: string;
+    razorpaySignature: string;
+  }): Promise<SubscriptionOverviewDto> {
+    const res = await apiClient.post<{ data: SubscriptionOverviewDto }>(
+      "/recruiter/subscription/verify",
+      payload,
     );
     return res.data.data;
   },
