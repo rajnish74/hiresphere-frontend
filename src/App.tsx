@@ -7,6 +7,7 @@ import { ScrollToTop } from "./components/common/ScrollToTop";
 import { PageLoader } from "./components/common/states";
 import { ProtectedRoute } from "./components/routing/ProtectedRoute";
 import { useRealtimeSync } from "@/hooks/useRealtimeSync";
+import { usePageTracker } from "@/hooks/usePageTracker";
 
 // Layouts stay eager: they are the shell every portal page renders inside.
 import { CandidateLayout } from "./components/layout/CandidateLayout";
@@ -297,6 +298,12 @@ const AdminEmailLogsPage = page(
   "AdminEmailLogsPage",
 );
 
+// Admin Analytics
+const AdminAnalyticsPage = page(
+  () => import("./features/admin/pages/AdminAnalyticsPage"),
+  "AdminAnalyticsPage",
+);
+
 // Admin Billing
 const AdminBillingPage = lazy(
   () => import("./features/admin/pages/AdminBillingPage"),
@@ -325,12 +332,18 @@ function RealtimeSyncBridge() {
   return null;
 }
 
+function AnalyticsTrackerBridge() {
+  usePageTracker();
+  return null;
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <ScrollToTop />
         <RealtimeSyncBridge />
+        <AnalyticsTrackerBridge />
         <MaintenanceBanner />
         <PwaInstallBanner />
 
@@ -583,6 +596,12 @@ export default function App() {
                 />
 
                 <Route path="/admin/outbox" element={<AdminOutboxPage />} />
+
+                {/* Admin Analytics */}
+                <Route
+                  path="/admin/analytics"
+                  element={<AdminAnalyticsPage />}
+                />
 
                 {/* Admin Billing */}
                 <Route path="/admin/billing" element={<AdminBillingPage />} />

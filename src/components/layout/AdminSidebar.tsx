@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import {
   Activity,
+  BarChart3,
   Briefcase,
   Building2,
   CreditCard,
@@ -51,6 +52,7 @@ const MENU_GROUPS = [
       { label: "Audit Logs", icon: ScrollText, path: "/admin/audit-logs" },
       { label: "Email Logs", icon: Mail, path: "/admin/email-logs" },
       { label: "Outbox & DLQ", icon: Layers, path: "/admin/outbox" },
+      { label: "Product Analytics", icon: BarChart3, path: "/admin/analytics" },
 
       { label: "Settings", icon: Settings, path: "/admin/settings" },
     ],
