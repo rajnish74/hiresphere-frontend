@@ -72,9 +72,14 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
         setOpenUpward(false);
       } else {
         const rect = containerRef.current?.getBoundingClientRect();
-        const spaceBelow = rect ? window.innerHeight - rect.bottom : 300;
+        const footer = document.querySelector("footer");
+        const footerTop = footer
+          ? footer.getBoundingClientRect().top
+          : window.innerHeight;
+        const bottomLimit = Math.min(window.innerHeight, footerTop);
+        const spaceBelow = rect ? bottomLimit - rect.bottom : 300;
         const spaceAbove = rect ? rect.top : 0;
-        setOpenUpward(spaceBelow < 260 && spaceAbove > spaceBelow);
+        setOpenUpward(spaceBelow < 270 && spaceAbove > spaceBelow);
       }
     }
     setIsOpen((prev) => !prev);

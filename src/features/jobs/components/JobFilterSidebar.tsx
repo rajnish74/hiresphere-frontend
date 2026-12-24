@@ -256,7 +256,6 @@ export const JobFilterSidebar: React.FC<JobFilterSidebarProps> = ({
           onChange={onExperienceChange}
           options={experienceOptions}
           placeholder="Select experience level"
-          direction="up"
           size="md"
         />
       </div>
