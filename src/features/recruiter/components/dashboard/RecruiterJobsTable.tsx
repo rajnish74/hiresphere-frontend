@@ -121,7 +121,7 @@ export const RecruiterJobsTable: React.FC<RecruiterJobsTableProps> = ({
       <div className="p-5 sm:p-6 border-b border-slate-100 space-y-4">
         <div>
           <h3 className="text-base font-bold text-slate-900">
-            Openings & Hiring Pipelines
+            Openings &amp; Hiring Pipelines
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
             Manage your published roles, review applicants, and track candidate
@@ -169,7 +169,7 @@ export const RecruiterJobsTable: React.FC<RecruiterJobsTableProps> = ({
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-slate-50/70 text-slate-400 font-bold uppercase tracking-wider text-[10px] border-b border-slate-100">
-                <th className="py-3 px-6">Role & Location</th>
+                <th className="py-3 px-6">Role &amp; Location</th>
                 <th className="py-3 px-6">Arrangement</th>
                 <th className="py-3 px-6">Status</th>
                 <th className="py-3 px-6">ATS Pipeline</th>
@@ -192,13 +192,22 @@ export const RecruiterJobsTable: React.FC<RecruiterJobsTableProps> = ({
                       >
                         {job.title}
                       </h4>
-                      <p className="text-[11px] text-slate-400 flex items-center gap-1.5">
+                      <p className="text-[11px] text-slate-400 flex flex-wrap items-center gap-1.5">
                         <MapPin className="w-3 h-3 text-slate-400" />
                         <span>{job.location || "Remote"}</span>
                         <span>•</span>
                         <span>
                           Posted {new Date(job.createdAt).toLocaleDateString()}
                         </span>
+                        {job.expiresAt && (
+                          <>
+                            <span>•</span>
+                            <span className="font-semibold text-amber-600">
+                              Expires{" "}
+                              {new Date(job.expiresAt).toLocaleDateString()}
+                            </span>
+                          </>
+                        )}
                       </p>
                     </div>
                   </td>
@@ -237,9 +246,10 @@ export const RecruiterJobsTable: React.FC<RecruiterJobsTableProps> = ({
                           type="button"
                           onClick={() => handlePublish(job.id)}
                           title="Publish this opening live"
-                          className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 transition-colors cursor-pointer"
                         >
-                          <Play className="w-3.5 h-3.5" />
+                          <Play className="w-3 h-3" />
+                          <span>Publish</span>
                         </button>
                       )}
 
@@ -248,9 +258,10 @@ export const RecruiterJobsTable: React.FC<RecruiterJobsTableProps> = ({
                           type="button"
                           onClick={() => handleClose(job.id)}
                           title="Close opening to new applicants"
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700 hover:bg-amber-100 transition-colors cursor-pointer"
                         >
-                          <Archive className="w-3.5 h-3.5" />
+                          <Archive className="w-3 h-3" />
+                          <span>Close</span>
                         </button>
                       )}
 
@@ -259,9 +270,10 @@ export const RecruiterJobsTable: React.FC<RecruiterJobsTableProps> = ({
                           type="button"
                           onClick={() => handlePublish(job.id)}
                           title="Re-open & publish opening"
-                          className="p-1.5 rounded-lg text-primary-600 hover:bg-primary-50 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100 transition-colors cursor-pointer"
                         >
-                          <RotateCcw className="w-3.5 h-3.5" />
+                          <RotateCcw className="w-3 h-3" />
+                          <span>Re-open</span>
                         </button>
                       )}
 
@@ -271,18 +283,20 @@ export const RecruiterJobsTable: React.FC<RecruiterJobsTableProps> = ({
                           navigate(`/recruiter/jobs/${job.id}/edit`)
                         }
                         title="Edit opening details"
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-primary-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:border-indigo-300 hover:text-indigo-700 transition-colors cursor-pointer"
                       >
-                        <Edit className="w-3.5 h-3.5" />
+                        <Edit className="w-3 h-3" />
+                        <span>Edit</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setDeleteTargetId(job.id)}
-                        title="Delete opening"
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                        title="Permanently delete opening"
+                        className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-3 h-3" />
+                        <span>Delete</span>
                       </button>
                     </div>
                   </td>
