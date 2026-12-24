@@ -17,7 +17,27 @@ const TARGET_OPTIONS = [
   { value: "USER", label: "User" },
   { value: "JOB", label: "Job" },
   { value: "JOB_REPORT", label: "Job Report" },
+  { value: "PLATFORM", label: "Platform" },
 ];
+
+function actionBadgeClass(action: string): string {
+  if (
+    action.includes("REJECT") ||
+    (action.includes("BLOCK") && !action.includes("UNBLOCK")) ||
+    action.includes("SUSPEND") ||
+    (action.includes("HIDDEN") && !action.includes("UNHIDDEN"))
+  ) {
+    return "border-rose-200 bg-rose-50 text-rose-700";
+  }
+  if (
+    action.includes("FORCE_LOGOUT") ||
+    action.includes("FEATURE_FLAG") ||
+    action.includes("DISMISS")
+  ) {
+    return "border-amber-200 bg-amber-50 text-amber-800";
+  }
+  return "border-emerald-200 bg-emerald-50 text-emerald-700";
+}
 
 export const AdminAuditLogsPage: React.FC = () => {
   const [targetType, setTargetType] = useState("ALL");
@@ -47,7 +67,8 @@ export const AdminAuditLogsPage: React.FC = () => {
             Immutable Audit Logs
           </h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            Compliance trail of every admin moderation and verification action.
+            Compliance trail of every admin moderation, security, and platform
+            action.
           </p>
         </div>
 
@@ -93,8 +114,12 @@ export const AdminAuditLogsPage: React.FC = () => {
               <tbody className="divide-y divide-slate-100">
                 {items.map((log) => (
                   <tr key={log.id} className="hover:bg-slate-50/60">
-                    <td className="px-5 py-3 font-bold text-slate-900">
-                      {humanizeEnum(log.action)}
+                    <td className="px-5 py-3">
+                      <span
+                        className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${actionBadgeClass(log.action)}`}
+                      >
+                        {humanizeEnum(log.action)}
+                      </span>
                     </td>
                     <td className="px-4 py-3 font-mono text-[11px] text-slate-600">
                       {log.targetType} #{log.targetId}
@@ -102,10 +127,10 @@ export const AdminAuditLogsPage: React.FC = () => {
                     <td className="px-4 py-3 text-slate-600">
                       {log.actorEmail}
                     </td>
-                    <td className="max-w-xs truncate px-4 py-3 text-slate-500">
+                    <td className="max-w-md whitespace-normal break-words px-4 py-3 text-slate-600">
                       {log.details || "—"}
                     </td>
-                    <td className="px-5 py-3 text-right text-slate-400">
+                    <td className="px-5 py-3 text-right whitespace-nowrap text-slate-400">
                       {timeAgo(log.createdAt)}
                     </td>
                   </tr>

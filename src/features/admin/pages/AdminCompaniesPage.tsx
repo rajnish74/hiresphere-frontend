@@ -4,6 +4,7 @@ import {
   Building2,
   CheckCircle2,
   ExternalLink,
+  Eye,
   Globe,
   MapPin,
   ShieldAlert,
@@ -11,7 +12,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
 import { EmptyState, ErrorState, PageLoader } from "@/components/common/states";
 import { adminService } from "@/services/adminService";
 import { queryKeys } from "@/lib/queryKeys";
@@ -95,8 +95,8 @@ export const AdminCompaniesPage: React.FC = () => {
           Company Verification
         </h1>
         <p className="mt-0.5 text-xs text-slate-500">
-          Approve legitimate employers before they can publish jobs, or suspend
-          violators.
+          Inspect employer details before approving, or reject/suspend violators
+          with an emailed reason.
         </p>
       </div>
 
@@ -191,43 +191,49 @@ export const AdminCompaniesPage: React.FC = () => {
                 </div>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setInspectCompany(company)}
+                    className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 transition-colors hover:border-indigo-300 hover:text-indigo-700"
+                  >
+                    <Eye className="h-3.5 w-3.5" /> Details
+                  </button>
+
                   {(status === "PENDING" ||
                     status === "REJECTED" ||
                     status === "SUSPENDED") && (
-                    <Button
-                      size="sm"
+                    <button
+                      type="button"
                       disabled={approve.isPending}
                       onClick={() => approve.mutate(company.id)}
-                      className="h-8 cursor-pointer rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700"
+                      className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" /> Approve
-                    </Button>
+                    </button>
                   )}
 
                   {status === "PENDING" && (
-                    <Button
-                      size="sm"
-                      variant="outline"
+                    <button
+                      type="button"
                       onClick={() =>
                         setModalAction({ type: "REJECT", company })
                       }
-                      className="h-8 cursor-pointer rounded-xl border-rose-200 px-3 text-xs font-bold text-rose-600 hover:bg-rose-50"
+                      className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-rose-300 bg-rose-50 px-3 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100"
                     >
                       <XCircle className="h-3.5 w-3.5" /> Reject
-                    </Button>
+                    </button>
                   )}
 
                   {status === "APPROVED" && (
-                    <Button
-                      size="sm"
-                      variant="outline"
+                    <button
+                      type="button"
                       onClick={() =>
                         setModalAction({ type: "SUSPEND", company })
                       }
-                      className="h-8 cursor-pointer rounded-xl border-rose-200 px-3 text-xs font-bold text-rose-600 hover:bg-rose-50"
+                      className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-rose-300 bg-rose-50 px-3 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100"
                     >
                       <ShieldAlert className="h-3.5 w-3.5" /> Suspend
-                    </Button>
+                    </button>
                   )}
                 </div>
               </div>
