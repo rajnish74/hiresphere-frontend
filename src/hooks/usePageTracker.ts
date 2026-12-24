@@ -10,12 +10,13 @@ export function usePageTracker(): void {
     if (!pathname || pathname === lastPathRef.current) return;
     lastPathRef.current = pathname;
 
-    // Skip tracking internal admin pages so metrics reflect real user traffic.
     if (pathname.startsWith("/admin")) return;
 
     trackAnalyticsEvent("PAGE_VIEW", pathname);
 
-    if (/^\/jobs\/\d+/.test(pathname)) {
+    if (/^\/jobs\/\d+\/apply/.test(pathname)) {
+      trackAnalyticsEvent("APPLY_START", pathname);
+    } else if (/^\/jobs\/\d+$/.test(pathname)) {
       trackAnalyticsEvent("JOB_VIEW", pathname);
     }
   }, [pathname]);

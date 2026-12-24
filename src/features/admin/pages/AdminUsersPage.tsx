@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2,
+  LogOut,
   Search,
   ShieldBan,
   ShieldCheck,
@@ -84,6 +85,17 @@ export const AdminUsersPage: React.FC = () => {
       }),
   });
 
+  const forceLogoutMutation = useMutation({
+    mutationFn: (id: number) => adminService.forceLogoutUser(id),
+    onSuccess: () => {
+      toast.success("All active sessions revoked for this user.");
+    },
+    onError: (err) =>
+      toast.error("Could not revoke sessions", {
+        description: getErrorMessage(err),
+      }),
+  });
+
   const data = query.data;
   const items = data?.content ?? [];
 
@@ -94,8 +106,8 @@ export const AdminUsersPage: React.FC = () => {
           User Management
         </h1>
         <p className="mt-0.5 text-xs text-slate-500">
-          Search accounts, verify roles, and block or restore user access
-          instantly.
+          Search accounts, revoke compromised sessions, and block or restore
+          user access instantly.
         </p>
       </div>
 
@@ -195,14 +207,26 @@ export const AdminUsersPage: React.FC = () => {
                           Protected
                         </span>
                       ) : u.enabled ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setBlockTarget(u)}
-                          className="h-8 cursor-pointer rounded-xl border-rose-200 px-3 text-xs font-bold text-rose-600 hover:bg-rose-50"
-                        >
-                          <ShieldBan className="h-3.5 w-3.5" /> Block
-                        </Button>
+                        <div className="inline-flex items-center gap-1.5">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={forceLogoutMutation.isPending}
+                            onClick={() => forceLogoutMutation.mutate(u.id)}
+                            title="Kill all active sessions on every device"
+                            className="h-8 cursor-pointer rounded-xl border-amber-200 px-2.5 text-xs font-bold text-amber-700 hover:bg-amber-50"
+                          >
+                            <LogOut className="h-3.5 w-3.5" /> Logout
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setBlockTarget(u)}
+                            className="h-8 cursor-pointer rounded-xl border-rose-200 px-3 text-xs font-bold text-rose-600 hover:bg-rose-50"
+                          >
+                            <ShieldBan className="h-3.5 w-3.5" /> Block
+                          </Button>
+                        </div>
                       ) : (
                         <Button
                           size="sm"

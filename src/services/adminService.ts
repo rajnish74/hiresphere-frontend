@@ -69,7 +69,7 @@ export const adminService = {
     return res.data;
   },
 
-  // Users
+  // Users & Security
   listUsers: async (params: {
     q?: string;
     role?: AdminUserRole;
@@ -93,6 +93,12 @@ export const adminService = {
   unblockUser: async (id: number) => {
     const res = await apiClient.post<ApiResponse<AdminUser>>(
       `/admin/users/${id}/unblock`,
+    );
+    return res.data;
+  },
+  forceLogoutUser: async (id: number) => {
+    const res = await apiClient.post<ApiResponse<unknown>>(
+      `/admin/security/users/${id}/force-logout`,
     );
     return res.data;
   },

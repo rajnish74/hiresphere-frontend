@@ -4,6 +4,7 @@ import { tokenStorage } from "@/lib/storage";
 export type AnalyticsEventType =
   | "PAGE_VIEW"
   | "JOB_VIEW"
+  | "APPLY_START"
   | "APPLY_SUBMIT"
   | "SIGNUP"
   | "LOGIN"
@@ -98,7 +99,6 @@ export function trackAnalyticsEvent(
   const url = `${API_BASE_URL}/public/analytics/track`;
   const token = tokenStorage.getAccessToken();
 
-  // For anonymous requests, sendBeacon is fastest and non-blocking.
   if (!token && typeof navigator !== "undefined" && navigator.sendBeacon) {
     const blob = new Blob([payload], { type: "application/json" });
     if (navigator.sendBeacon(url, blob)) return;
