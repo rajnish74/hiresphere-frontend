@@ -10,10 +10,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { CustomDropdown } from "@/components/ui/CustomDropdown";
 import { EmptyState, ErrorState, PageLoader } from "@/components/common/states";
+import { ConfirmationModal } from "@/components/common/ConfirmationModal";
 import { useDebounce } from "@/hooks/useDebounce";
 import { adminService } from "@/services/adminService";
 import { queryKeys } from "@/lib/queryKeys";
@@ -44,6 +44,7 @@ export const AdminUsersPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [page, setPage] = useState(0);
   const [blockTarget, setBlockTarget] = useState<AdminUser | null>(null);
+  const [logoutTarget, setLogoutTarget] = useState<AdminUser | null>(null);
 
   const params = {
     q: debouncedSearch.trim() || undefined,
@@ -89,6 +90,7 @@ export const AdminUsersPage: React.FC = () => {
     mutationFn: (id: number) => adminService.forceLogoutUser(id),
     onSuccess: () => {
       toast.success("All active sessions revoked for this user.");
+      setLogoutTarget(null);
     },
     onError: (err) =>
       toast.error("Could not revoke sessions", {
@@ -208,35 +210,31 @@ export const AdminUsersPage: React.FC = () => {
                         </span>
                       ) : u.enabled ? (
                         <div className="inline-flex items-center gap-1.5">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={forceLogoutMutation.isPending}
-                            onClick={() => forceLogoutMutation.mutate(u.id)}
-                            title="Kill all active sessions on every device"
-                            className="h-8 cursor-pointer rounded-xl border-amber-200 px-2.5 text-xs font-bold text-amber-700 hover:bg-amber-50"
+                          <button
+                            type="button"
+                            onClick={() => setLogoutTarget(u)}
+                            title="Force logout user from all devices"
+                            className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-amber-300 bg-amber-50 px-2.5 text-xs font-bold text-amber-800 transition-colors hover:bg-amber-100"
                           >
                             <LogOut className="h-3.5 w-3.5" /> Logout
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => setBlockTarget(u)}
-                            className="h-8 cursor-pointer rounded-xl border-rose-200 px-3 text-xs font-bold text-rose-600 hover:bg-rose-50"
+                            className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-rose-300 bg-rose-50 px-3 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100"
                           >
                             <ShieldBan className="h-3.5 w-3.5" /> Block
-                          </Button>
+                          </button>
                         </div>
                       ) : (
-                        <Button
-                          size="sm"
-                          variant="outline"
+                        <button
+                          type="button"
                           disabled={unblockMutation.isPending}
                           onClick={() => unblockMutation.mutate(u.id)}
-                          className="h-8 cursor-pointer rounded-xl border-emerald-200 px-3 text-xs font-bold text-emerald-700 hover:bg-emerald-50"
+                          className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-emerald-300 bg-emerald-50 px-3 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-100 disabled:opacity-50"
                         >
                           <ShieldCheck className="h-3.5 w-3.5" /> Unblock
-                        </Button>
+                        </button>
                       )}
                     </td>
                   </tr>
@@ -255,6 +253,19 @@ export const AdminUsersPage: React.FC = () => {
           )}
         </Card>
       )}
+
+      <ConfirmationModal
+        isOpen={Boolean(logoutTarget)}
+        title={`Force logout ${logoutTarget?.fullName ?? "user"}?`}
+        description="This immediately signs them out from every browser and device. Their account remains active and they can sign back in."
+        confirmLabel="Yes, Force Logout"
+        variant="danger"
+        isLoading={forceLogoutMutation.isPending}
+        onConfirm={() => {
+          if (logoutTarget) forceLogoutMutation.mutate(logoutTarget.id);
+        }}
+        onCancel={() => setLogoutTarget(null)}
+      />
 
       <ReasonActionModal
         isOpen={Boolean(blockTarget)}
