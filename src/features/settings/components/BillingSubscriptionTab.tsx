@@ -12,6 +12,7 @@ import { InvoicePreviewModal } from "@/components/common/InvoicePreviewModal";
 import { PlanTierCard } from "./PlanTierCard";
 import { SimulatedCheckoutModal } from "./SimulatedCheckoutModal";
 import { PaymentInvoicesTable } from "./PaymentInvoicesTable";
+import { DeveloperApiKeysCard } from "./DeveloperApiKeysCard";
 
 export const BillingSubscriptionTab: React.FC = () => {
   const queryClient = useQueryClient();
@@ -246,6 +247,7 @@ export const BillingSubscriptionTab: React.FC = () => {
         loadingInvoiceId={loadingInvoiceId}
         onPreview={handlePreviewInvoice}
       />
+      <DeveloperApiKeysCard />
 
       {activeOrder && (
         <SimulatedCheckoutModal
