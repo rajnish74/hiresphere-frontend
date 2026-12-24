@@ -15,6 +15,8 @@ export interface SearchJobsParams {
   jobType?: string[];
   workMode?: string[];
   experience?: number;
+  minExperience?: number;
+  maxExperience?: number;
   minSalary?: number;
   skills?: string[];
   postedWithinDays?: number;
@@ -44,7 +46,7 @@ export const jobService = {
   // GET /api/v1/jobs/{id}
   getJobDetail: async (id: number | string) => {
     const res = await apiClient.get(`/jobs/${id}`);
-    return res.data; // ApiResponse<PublicJobDetail>
+    return res.data;
   },
 
   // POST /api/v1/jobs/{jobId}/reports

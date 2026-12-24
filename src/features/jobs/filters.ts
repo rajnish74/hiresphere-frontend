@@ -49,7 +49,12 @@ export function serializeFilters(f: JobFilters): URLSearchParams {
   return p;
 }
 
-const EXP_YEARS: Record<string, number> = { ENTRY: 1, JUNIOR: 3, MID: 5, SENIOR: 8 };
+const EXP_RANGES: Record<string, { min: number; max?: number }> = {
+  ENTRY: { min: 0, max: 1 },
+  JUNIOR: { min: 1, max: 3 },
+  MID: { min: 3, max: 5 },
+  SENIOR: { min: 5 },
+};
 
 /** Maps UI filters (incl. the quick-filter pills) to backend query params. */
 export function toSearchParams(f: JobFilters): SearchJobsParams {
@@ -75,12 +80,15 @@ export function toSearchParams(f: JobFilters): SearchJobsParams {
       break;
   }
 
+  const expRange = EXP_RANGES[f.experience];
+
   return {
     q: f.q || undefined,
     location: f.location || undefined,
     jobType: jobTypes.length ? jobTypes : undefined,
     workMode: workModes.length ? workModes : undefined,
-    experience: EXP_YEARS[f.experience],
+    minExperience: expRange?.min,
+    maxExperience: expRange?.max,
     minSalary: f.minSalary > 0 ? f.minSalary : undefined,
     postedWithinDays,
     companyId: f.companyId,
