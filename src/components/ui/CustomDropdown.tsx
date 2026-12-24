@@ -17,6 +17,7 @@ interface CustomDropdownProps {
   buttonClassName?: string;
   menuWidthClass?: string;
   align?: "left" | "right";
+  direction?: "down" | "up" | "auto";
   size?: "sm" | "md";
 }
 
@@ -29,12 +30,13 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
   buttonClassName = "",
   menuWidthClass = "w-full",
   align = "left",
+  direction = "auto",
   size = "md",
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [openUpward, setOpenUpward] = useState(direction === "up");
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Close when clicking outside
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
       if (
@@ -62,6 +64,22 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
     };
   }, [isOpen]);
 
+  const handleToggle = () => {
+    if (!isOpen) {
+      if (direction === "up") {
+        setOpenUpward(true);
+      } else if (direction === "down") {
+        setOpenUpward(false);
+      } else {
+        const rect = containerRef.current?.getBoundingClientRect();
+        const spaceBelow = rect ? window.innerHeight - rect.bottom : 300;
+        const spaceAbove = rect ? rect.top : 0;
+        setOpenUpward(spaceBelow < 260 && spaceAbove > spaceBelow);
+      }
+    }
+    setIsOpen((prev) => !prev);
+  };
+
   const selectedOption = options.find((opt) => opt.value === value);
 
   return (
@@ -69,7 +87,7 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
       {/* Trigger Button */}
       <button
         type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={handleToggle}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         className={`w-full flex items-center justify-between gap-2 bg-white border border-slate-200 hover:border-slate-300 text-slate-800 rounded-xl transition-all shadow-2xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 cursor-pointer ${
@@ -90,7 +108,9 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
       {isOpen && (
         <div
           role="listbox"
-          className={`absolute ${align === "right" ? "right-0" : "left-0"} top-full mt-1.5 ${menuWidthClass} z-50 bg-white/98 backdrop-blur-md border border-slate-200/90 rounded-2xl shadow-xl p-1.5 space-y-0.5 animate-in fade-in-50 zoom-in-98 duration-150 max-h-64 overflow-y-auto`}
+          className={`absolute ${align === "right" ? "right-0" : "left-0"} ${
+            openUpward ? "bottom-full mb-1.5" : "top-full mt-1.5"
+          } ${menuWidthClass} z-50 bg-white/98 backdrop-blur-md border border-slate-200/90 rounded-2xl shadow-xl p-1.5 space-y-0.5 animate-in fade-in-50 zoom-in-98 duration-150 max-h-64 overflow-y-auto`}
         >
           {options.map((opt) => {
             const isSelected = opt.value === value;

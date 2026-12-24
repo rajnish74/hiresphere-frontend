@@ -247,7 +247,8 @@ export const JobFilterSidebar: React.FC<JobFilterSidebarProps> = ({
       {/* 4. Experience Level (Custom Dropdown) */}
       <div className="pt-4 border-t border-slate-100 space-y-2.5">
         <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-          <Briefcase className="w-3.5 h-3.5 text-primary-600" /> Experience Level
+          <Briefcase className="w-3.5 h-3.5 text-primary-600" /> Experience
+          Level
         </h4>
 
         <CustomDropdown
@@ -255,6 +256,7 @@ export const JobFilterSidebar: React.FC<JobFilterSidebarProps> = ({
           onChange={onExperienceChange}
           options={experienceOptions}
           placeholder="Select experience level"
+          direction="up"
           size="md"
         />
       </div>
