@@ -77,4 +77,14 @@ export const adminBillingService = {
     a.remove();
     URL.revokeObjectURL(url);
   },
+
+  async fetchInvoicePdfUrl(paymentId: number): Promise<string> {
+    const res = await apiClient.get<Blob>(
+      `/admin/billing/invoices/${paymentId}/pdf`,
+      { responseType: "blob" },
+    );
+    return URL.createObjectURL(
+      new Blob([res.data], { type: "application/pdf" }),
+    );
+  },
 };

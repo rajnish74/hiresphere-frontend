@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CreditCard, Download, Receipt, ShieldCheck } from "lucide-react";
+import { CreditCard, Eye, Receipt, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import {
   subscriptionService,
@@ -8,6 +8,7 @@ import {
   type PaymentLedgerItemDto,
 } from "@/services/subscriptionService";
 import { getErrorMessage } from "@/lib/errors";
+import { InvoicePreviewModal } from "@/components/common/InvoicePreviewModal";
 import { PlanTierCard } from "./PlanTierCard";
 import { SimulatedCheckoutModal } from "./SimulatedCheckoutModal";
 
@@ -19,7 +20,11 @@ export const BillingSubscriptionTab: React.FC = () => {
     null,
   );
   const [isSubmittingCheckout, setIsSubmittingCheckout] = useState(false);
-  const [downloadingId, setDownloadingId] = useState<number | null>(null);
+  const [loadingInvoiceId, setLoadingInvoiceId] = useState<number | null>(null);
+  const [previewInvoice, setPreviewInvoice] = useState<{
+    url: string;
+    invoiceNumber: string;
+  } | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["recruiter", "subscription"],
@@ -66,6 +71,13 @@ export const BillingSubscriptionTab: React.FC = () => {
         cycle,
         idempotencyKey,
       );
+      if (order.alreadyCovered || order.amountPaise === 0) {
+        refreshBilling();
+        toast.success(
+          `${planCode} plan restored at ₹0 — covered by your active paid cycle!`,
+        );
+        return;
+      }
       setActiveOrder(order);
     } catch (err) {
       toast.error(getErrorMessage(err, "Could not start checkout."));
@@ -111,14 +123,15 @@ export const BillingSubscriptionTab: React.FC = () => {
     }
   };
 
-  const handleDownloadInvoice = async (item: PaymentLedgerItemDto) => {
-    setDownloadingId(item.id);
+  const handlePreviewInvoice = async (item: PaymentLedgerItemDto) => {
+    setLoadingInvoiceId(item.id);
     try {
-      await subscriptionService.downloadInvoicePdf(item.id, item.invoiceNumber);
+      const url = await subscriptionService.fetchInvoicePdfUrl(item.id);
+      setPreviewInvoice({ url, invoiceNumber: item.invoiceNumber });
     } catch (err) {
-      toast.error(getErrorMessage(err, "Could not download PDF invoice."));
+      toast.error(getErrorMessage(err, "Could not load PDF invoice."));
     } finally {
-      setDownloadingId(null);
+      setLoadingInvoiceId(null);
     }
   };
 
@@ -288,14 +301,14 @@ export const BillingSubscriptionTab: React.FC = () => {
                       {p.status === "PAID" ? (
                         <button
                           type="button"
-                          disabled={downloadingId === p.id}
-                          onClick={() => handleDownloadInvoice(p)}
+                          disabled={loadingInvoiceId === p.id}
+                          onClick={() => handlePreviewInvoice(p)}
                           className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
                         >
-                          <Download className="h-3.5 w-3.5" />
-                          {downloadingId === p.id
-                            ? "Downloading..."
-                            : "Invoice PDF"}
+                          <Eye className="h-3.5 w-3.5" />
+                          {loadingInvoiceId === p.id
+                            ? "Opening..."
+                            : "View / Print"}
                         </button>
                       ) : (
                         <span className="text-[11px] text-slate-400">—</span>
@@ -317,6 +330,14 @@ export const BillingSubscriptionTab: React.FC = () => {
           onConfirmSuccess={handleCheckoutSuccess}
           onSimulateFailure={handleCheckoutFailure}
           onClose={() => setActiveOrder(null)}
+        />
+      )}
+
+      {previewInvoice && (
+        <InvoicePreviewModal
+          blobUrl={previewInvoice.url}
+          invoiceNumber={previewInvoice.invoiceNumber}
+          onClose={() => setPreviewInvoice(null)}
         />
       )}
     </div>

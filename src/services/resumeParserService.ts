@@ -47,10 +47,33 @@ export const resumeParserService = {
       consent: true,
     });
     const raw = res.data?.data ?? res.data ?? {};
+    const rawProjects = Array.isArray(raw.projects) ? raw.projects : [];
+
+    // Backend serializes ParsedProject with `name`, whereas UI/mapper expects `title`
+    const normalizedProjects: ParsedProject[] = rawProjects
+      .map((p: Record<string, unknown>) => ({
+        title: String(p.title ?? p.name ?? p.projectName ?? "").trim(),
+        description: typeof p.description === "string" ? p.description : null,
+        techStack:
+          typeof (p.techStack ?? p.technologies ?? p.tech_stack) === "string"
+            ? String(p.techStack ?? p.technologies ?? p.tech_stack)
+            : null,
+        projectUrl:
+          typeof (p.projectUrl ?? p.url ?? p.link) === "string"
+            ? String(p.projectUrl ?? p.url ?? p.link)
+            : null,
+        repoUrl:
+          typeof (p.repoUrl ?? p.githubUrl) === "string"
+            ? String(p.repoUrl ?? p.githubUrl)
+            : null,
+      }))
+      .filter((p: ParsedProject) => p.title.length > 0);
+
     // Normalize plural/singular keys from backend so UI never crashes on undefined.length
     return {
-      resumeName: raw.resumeName ?? "resume.pdf",
-      contactDetailsRemoved: raw.contactDetailsRemoved ?? 0,
+      resumeName: raw.resumeName ?? raw.fileName ?? "resume.pdf",
+      contactDetailsRemoved:
+        raw.contactDetailsRemoved ?? raw.piiRedactedCount ?? 0,
       headline: raw.headline ?? null,
       summary: raw.summary ?? null,
       location: raw.location ?? null,
@@ -68,7 +91,7 @@ export const resumeParserService = {
         : Array.isArray(raw.educations)
           ? raw.educations
           : [],
-      projects: Array.isArray(raw.projects) ? raw.projects : [],
+      projects: normalizedProjects,
     };
   },
 };

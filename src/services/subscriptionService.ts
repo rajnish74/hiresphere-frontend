@@ -51,7 +51,10 @@ export interface CreateOrderResponseDto {
   planCode: string;
   billingCycle: string;
   simulatedTestMode: boolean;
+  alreadyCovered?: boolean;
+  creditAppliedPaise?: number;
 }
+
 export type CreateOrderResponse = CreateOrderResponseDto;
 
 export interface PaymentLedgerItemDto {
@@ -152,5 +155,15 @@ export const subscriptionService = {
       { responseType: "blob" },
     );
     triggerBlobDownload(res.data, `${invoiceNumber}.pdf`);
+  },
+
+  async fetchInvoicePdfUrl(paymentId: number): Promise<string> {
+    const res = await apiClient.get<Blob>(
+      `/recruiter/subscription/invoices/${paymentId}/pdf`,
+      { responseType: "blob" },
+    );
+    return URL.createObjectURL(
+      new Blob([res.data], { type: "application/pdf" }),
+    );
   },
 };

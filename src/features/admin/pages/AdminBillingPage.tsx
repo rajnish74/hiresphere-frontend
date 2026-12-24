@@ -5,7 +5,7 @@ import {
   CheckCircle2,
   Clock,
   CreditCard,
-  Download,
+  Eye,
   IndianRupee,
   RefreshCw,
   XCircle,
@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { adminBillingService } from "@/services/adminBillingService";
 import type { PaymentLedgerItemDto } from "@/services/subscriptionService";
 import { getErrorMessage } from "@/lib/errors";
+import { InvoicePreviewModal } from "@/components/common/InvoicePreviewModal";
 
 export const AdminBillingPage: React.FC = () => {
   const [tab, setTab] = useState<"payments" | "subscriptions">("payments");
@@ -21,7 +22,11 @@ export const AdminBillingPage: React.FC = () => {
     "ALL" | "PAID" | "CREATED" | "FAILED"
   >("ALL");
   const [page, setPage] = useState(0);
-  const [downloadingId, setDownloadingId] = useState<number | null>(null);
+  const [loadingInvoiceId, setLoadingInvoiceId] = useState<number | null>(null);
+  const [previewInvoice, setPreviewInvoice] = useState<{
+    url: string;
+    invoiceNumber: string;
+  } | null>(null);
 
   const summaryQ = useQuery({
     queryKey: ["admin", "billing", "summary"],
@@ -44,14 +49,15 @@ export const AdminBillingPage: React.FC = () => {
     paymentsQ.refetch();
   };
 
-  const handleDownload = async (item: PaymentLedgerItemDto) => {
-    setDownloadingId(item.id);
+  const handlePreview = async (item: PaymentLedgerItemDto) => {
+    setLoadingInvoiceId(item.id);
     try {
-      await adminBillingService.downloadInvoicePdf(item.id, item.invoiceNumber);
+      const url = await adminBillingService.fetchInvoicePdfUrl(item.id);
+      setPreviewInvoice({ url, invoiceNumber: item.invoiceNumber });
     } catch (err) {
-      toast.error(getErrorMessage(err, "Could not download invoice PDF."));
+      toast.error(getErrorMessage(err, "Could not load invoice PDF."));
     } finally {
-      setDownloadingId(null);
+      setLoadingInvoiceId(null);
     }
   };
 
@@ -222,7 +228,7 @@ export const AdminBillingPage: React.FC = () => {
                       <th className="py-2 pr-3">Order / Payment ID</th>
                       <th className="py-2 pr-3">Status</th>
                       <th className="py-2 pr-3">Date</th>
-                      <th className="py-2 text-right">PDF</th>
+                      <th className="py-2 text-right">Invoice</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -267,12 +273,14 @@ export const AdminBillingPage: React.FC = () => {
                         <td className="py-2.5 text-right">
                           <button
                             type="button"
-                            disabled={downloadingId === p.id}
-                            onClick={() => handleDownload(p)}
+                            disabled={loadingInvoiceId === p.id}
+                            onClick={() => handlePreview(p)}
                             className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                           >
-                            <Download className="h-3.5 w-3.5" />
-                            PDF
+                            <Eye className="h-3.5 w-3.5" />
+                            {loadingInvoiceId === p.id
+                              ? "Opening..."
+                              : "View / Print"}
                           </button>
                         </td>
                       </tr>
@@ -366,6 +374,14 @@ export const AdminBillingPage: React.FC = () => {
             </table>
           </div>
         </section>
+      )}
+
+      {previewInvoice && (
+        <InvoicePreviewModal
+          blobUrl={previewInvoice.url}
+          invoiceNumber={previewInvoice.invoiceNumber}
+          onClose={() => setPreviewInvoice(null)}
+        />
       )}
     </div>
   );
