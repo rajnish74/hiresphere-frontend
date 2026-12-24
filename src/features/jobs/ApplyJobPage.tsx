@@ -38,6 +38,7 @@ import {
   type ApplyFormData,
   type ApplyPrefill,
 } from "./components/apply/types";
+import { trackAnalyticsEvent } from "@/services/analyticsService";
 
 const NO_RESUME = "No resume uploaded";
 
@@ -140,6 +141,8 @@ export const ApplyJobPage: React.FC = () => {
         availableFrom: form.availableFrom || undefined,
       }),
     onSuccess: (res) => {
+      trackAnalyticsEvent("APPLY_SUBMIT", `/jobs/${id}`);
+
       qc.invalidateQueries({ queryKey: queryKeys.jobs.all });
       qc.invalidateQueries({ queryKey: ["candidate"] });
       qc.invalidateQueries({ queryKey: queryKeys.notifications.all });
