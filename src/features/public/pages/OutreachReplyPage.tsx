@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { useParams, useSearchParams, Link } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Building2, CheckCircle2, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
@@ -16,8 +16,27 @@ interface ReplyContextDto {
   repliedAt: string | null;
 }
 
+const QUICK_REPLIES: Record<string, { label: string; text: string }> = {
+  INTERESTED: {
+    label: "Yes, I'm Interested",
+    text: "Yes, I'm interested! I'd love to schedule a quick intro call to discuss this role.",
+  },
+  DETAILS: {
+    label: "Share CTC & Details",
+    text: "Thanks for reaching out! Could you please share the compensation band, tech stack, and role scope?",
+  },
+  NOT_NOW: {
+    label: "Not Looking Now",
+    text: "Thanks for thinking of me! I'm not actively exploring new roles right now, but happy to stay connected.",
+  },
+};
+
 export const OutreachReplyPage: React.FC = () => {
   const { token } = useParams<{ token: string }>();
+  const [searchParams] = useSearchParams();
+  const quickKey = (searchParams.get("quick") || "").toUpperCase();
+  const autoSubmitted = useRef(false);
+
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState<ReplyContextDto | null>(null);
 
@@ -33,10 +52,10 @@ export const OutreachReplyPage: React.FC = () => {
   });
 
   const replyMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (replyText: string) => {
       const res = await apiClient.post<{ data: ReplyContextDto }>(
         `/public/outreach/reply/${token}`,
-        { message: message.trim() },
+        { message: replyText.trim() },
       );
       return res.data.data;
     },
@@ -47,6 +66,20 @@ export const OutreachReplyPage: React.FC = () => {
     onError: (err) =>
       toast.error(getErrorMessage(err, "Could not send your reply.")),
   });
+
+  // Auto-submit when candidate clicked a one-click pill directly in Gmail
+  useEffect(() => {
+    const preset = QUICK_REPLIES[quickKey];
+    if (
+      preset &&
+      query.data &&
+      !query.data.alreadyReplied &&
+      !autoSubmitted.current
+    ) {
+      autoSubmitted.current = true;
+      replyMutation.mutate(preset.text);
+    }
+  }, [quickKey, query.data, replyMutation]);
 
   const ctx = submitted ?? query.data;
 
@@ -65,9 +98,13 @@ export const OutreachReplyPage: React.FC = () => {
         </div>
 
         <div className="p-6">
-          {query.isLoading ? (
-            <div className="flex items-center justify-center py-12 text-slate-400">
-              <Loader2 className="h-6 w-6 animate-spin" />
+          {query.isLoading ||
+          (Boolean(QUICK_REPLIES[quickKey]) && replyMutation.isPending) ? (
+            <div className="flex flex-col items-center justify-center gap-2 py-12 text-slate-500">
+              <Loader2 className="h-6 w-6 animate-spin text-indigo-600" />
+              <p className="text-xs font-semibold">
+                Sending your quick response...
+              </p>
             </div>
           ) : query.isError || !ctx ? (
             <div className="space-y-3 py-6 text-center">
@@ -119,20 +156,33 @@ export const OutreachReplyPage: React.FC = () => {
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!message.trim()) return;
-                replyMutation.mutate();
+                replyMutation.mutate(message);
               }}
               className="space-y-4"
             >
               <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
-                <Building2 className="h-4 w-4 text-indigo-600 shrink-0" />
+                <Building2 className="h-4 w-4 shrink-0 text-indigo-600" />
                 <span>
                   Hi{" "}
                   <strong className="text-slate-900">
                     {ctx.candidateName}
                   </strong>{" "}
-                  — send a quick note or question directly to{" "}
+                  — pick a quick reply or write a custom note to{" "}
                   <strong className="text-slate-900">{ctx.companyName}</strong>.
                 </span>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {Object.entries(QUICK_REPLIES).map(([key, item]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setMessage(item.text)}
+                    className="cursor-pointer rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100"
+                  >
+                    {item.label}
+                  </button>
+                ))}
               </div>
 
               <div className="space-y-1.5">
@@ -140,10 +190,10 @@ export const OutreachReplyPage: React.FC = () => {
                   Your Reply / Query
                 </label>
                 <textarea
-                  rows={5}
+                  rows={4}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Hi! Thanks for reaching out. I'd love to learn more about the role and compensation band — I'm available for a quick chat this week."
+                  placeholder="Write your custom message or click a quick reply above..."
                   maxLength={2000}
                   className="w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-800 focus:border-indigo-500 focus:outline-none"
                 />
