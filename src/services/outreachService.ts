@@ -35,6 +35,8 @@ export interface OutreachEnrollment {
   status: "ACTIVE" | "PAUSED" | "REPLIED" | "COMPLETED" | "STOPPED" | string;
   nextSendAt: string | null;
   lastSentAt: string | null;
+  replyMessage?: string | null;
+  repliedAt?: string | null;
   createdAt: string;
 }
 

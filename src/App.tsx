@@ -71,6 +71,11 @@ const PublicReferenceFormPage = page(
   "PublicReferenceFormPage",
 );
 
+// Public Outreach Reply
+const OutreachReplyPage = lazy(
+  () => import("./features/public/pages/OutreachReplyPage"),
+);
+
 // Skill Graph
 const SkillGraphPage = page(
   () => import("./features/skill-graph/SkillGraphPage"),
@@ -394,6 +399,12 @@ export default function App() {
               <Route
                 path="/references/:token"
                 element={<PublicReferenceFormPage />}
+              />
+
+              {/* Public Outreach Reply - No login required */}
+              <Route
+                path="/outreach/reply/:token"
+                element={<OutreachReplyPage />}
               />
 
               {/* Skill Graph */}

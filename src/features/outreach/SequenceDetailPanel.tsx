@@ -66,7 +66,7 @@ export const SequenceDetailPanel: React.FC<SequenceDetailPanelProps> = ({
     mutationFn: (forceNextStep: boolean) =>
       outreachService.dispatchNow(sequence.id, forceNextStep),
     onSuccess: (res) => {
-      toast.success(`Dispatched ${res.dispatched} email(s) — check Mailpit!`);
+      toast.success(`Dispatched ${res.dispatched} email(s) — check Email Logs & candidate inbox!`);
       refreshAll();
     },
     onError: () =>
@@ -251,6 +251,14 @@ export const SequenceDetailPanel: React.FC<SequenceDetailPanelProps> = ({
                     {en.candidateEmail} · Step {en.currentStepOrder} /{" "}
                     {en.totalSteps}
                   </p>
+                  {en.replyMessage && (
+                    <div className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-950">
+                      <p className="text-[10px] font-bold uppercase tracking-wide text-emerald-700">
+                        Candidate Reply{en.repliedAt ? ` · ${new Date(en.repliedAt).toLocaleString()}` : ""}
+                      </p>
+                      <p className="mt-0.5 whitespace-pre-wrap leading-relaxed">{en.replyMessage}</p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2">
