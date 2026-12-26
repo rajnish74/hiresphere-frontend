@@ -15,6 +15,7 @@ import {
   type RagAskResponseDto,
 } from "@/services/recruiterRagService";
 import { getErrorMessage } from "@/lib/errors";
+import { RagMarkdownAnswer } from "./RagMarkdownAnswer";
 
 const SAMPLE_PROMPTS = [
   "Compare top 3 backend applicants with Java, Spring Boot, or Kafka skills",
@@ -152,7 +153,7 @@ export const RecruiterRagCopilotCard: React.FC = () => {
           </div>
 
           <p className="whitespace-pre-wrap text-xs leading-relaxed text-slate-700">
-            {result.answer}
+            <RagMarkdownAnswer text={result.answer} />
           </p>
 
           {result.sources.length > 0 && (
