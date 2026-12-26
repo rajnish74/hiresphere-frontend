@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Megaphone, Save, Sliders } from "lucide-react";
 import { toast } from "sonner";
@@ -7,6 +7,35 @@ import {
   type PlatformFlagItem,
 } from "@/services/platformFlagService";
 import { getErrorMessage } from "@/lib/errors";
+
+const getFlagStyle = (key: string) => {
+  if (key.startsWith("AI_")) {
+    return {
+      chip: "border-violet-200 bg-violet-50 text-violet-700",
+      toggle: "bg-violet-600",
+      tag: "AI",
+    };
+  }
+  if (key === "MAINTENANCE_BANNER") {
+    return {
+      chip: "border-amber-200 bg-amber-50 text-amber-800",
+      toggle: "bg-amber-500",
+      tag: "Banner",
+    };
+  }
+  if (key.endsWith("_ENABLED")) {
+    return {
+      chip: "border-rose-200 bg-rose-50 text-rose-700",
+      toggle: "bg-emerald-600",
+      tag: "Kill-Switch",
+    };
+  }
+  return {
+    chip: "border-sky-200 bg-sky-50 text-sky-700",
+    toggle: "bg-sky-600",
+    tag: "Comms",
+  };
+};
 
 export const AdminFeatureFlagsCard: React.FC = () => {
   const queryClient = useQueryClient();
@@ -18,6 +47,19 @@ export const AdminFeatureFlagsCard: React.FC = () => {
     queryKey,
     queryFn: platformFlagService.listAdminFlags,
   });
+
+  // Put MAINTENANCE_BANNER last so the 2-column grid stays symmetric with zero gaps
+  const sortedFlags = useMemo(
+    () =>
+      [...flags].sort((a, b) =>
+        a.flagKey === "MAINTENANCE_BANNER"
+          ? 1
+          : b.flagKey === "MAINTENANCE_BANNER"
+            ? -1
+            : 0,
+      ),
+    [flags],
+  );
 
   const updateMutation = useMutation({
     mutationFn: ({
@@ -73,9 +115,10 @@ export const AdminFeatureFlagsCard: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        {flags.map((flag: PlatformFlagItem) => {
+        {sortedFlags.map((flag: PlatformFlagItem) => {
           const isBanner = flag.flagKey === "MAINTENANCE_BANNER";
           const currentBannerText = bannerDraft ?? flag.payloadText ?? "";
+          const style = getFlagStyle(flag.flagKey);
 
           return (
             <div
@@ -84,8 +127,8 @@ export const AdminFeatureFlagsCard: React.FC = () => {
                 isBanner ? "md:col-span-2" : ""
               } ${
                 flag.enabled
-                  ? "border-slate-200/90 bg-white"
-                  : "border-slate-200/60 bg-slate-50/70"
+                  ? "border-slate-200 bg-white"
+                  : "border-slate-200/70 bg-slate-50/80"
               }`}
             >
               <div className="flex items-start justify-between gap-3">
@@ -94,11 +137,13 @@ export const AdminFeatureFlagsCard: React.FC = () => {
                     <span className="text-xs font-bold text-slate-900">
                       {flag.label}
                     </span>
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500">
-                      {flag.flagKey}
+                    <span
+                      className={`rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold ${style.chip}`}
+                    >
+                      {style.tag} · {flag.flagKey}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-[11px] leading-snug text-slate-500">
+                  <p className="mt-1 text-[11px] leading-snug text-slate-600">
                     {flag.description}
                   </p>
                   {flag.updatedBy && (
@@ -126,7 +171,7 @@ export const AdminFeatureFlagsCard: React.FC = () => {
                     })
                   }
                   className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:opacity-60 ${
-                    flag.enabled ? "bg-indigo-600" : "bg-slate-200"
+                    flag.enabled ? style.toggle : "bg-slate-200"
                   }`}
                 >
                   <span
