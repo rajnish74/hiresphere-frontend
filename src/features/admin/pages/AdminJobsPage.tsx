@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Briefcase, ExternalLink, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
 import { CustomDropdown } from "@/components/ui/CustomDropdown";
 import { EmptyState, ErrorState, PageLoader } from "@/components/common/states";
 import { adminService } from "@/services/adminService";
@@ -26,6 +25,12 @@ const JOB_STATUS_OPTIONS = [
   { value: "DRAFT", label: "Draft" },
   { value: "CLOSED", label: "Closed" },
 ];
+
+const STATUS_BADGE_STYLES: Record<string, string> = {
+  PUBLISHED: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  DRAFT: "border-amber-200 bg-amber-50 text-amber-700",
+  CLOSED: "border-slate-200 bg-slate-100 text-slate-600",
+};
 
 export const AdminJobsPage: React.FC = () => {
   const qc = useQueryClient();
@@ -129,24 +134,32 @@ export const AdminJobsPage: React.FC = () => {
             {items.map((job) => (
               <div
                 key={job.id}
-                className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-4 p-5 transition-colors hover:bg-slate-50/70 sm:flex-row sm:items-center"
               >
-                <div className="min-w-0 space-y-1">
+                <div className="min-w-0 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <a
                       href={`/jobs/${job.id}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900 transition-colors hover:text-primary-600"
+                      className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900 transition-colors hover:text-indigo-600"
                     >
                       <span>{job.title}</span>
-                      <ExternalLink className="h-3 w-3 text-slate-400" />
+                      <ExternalLink className="h-3.5 w-3.5 text-indigo-400" />
                     </a>
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${
+                        STATUS_BADGE_STYLES[job.status] ??
+                        "border-slate-200 bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {job.status === "PUBLISHED" && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      )}
                       {job.status}
                     </span>
                     {job.hidden && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[10px] font-bold text-rose-700">
                         <EyeOff className="h-3 w-3" /> Hidden
                       </span>
                     )}
@@ -156,7 +169,7 @@ export const AdminJobsPage: React.FC = () => {
                       href={`/companies/${job.companyId}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-medium hover:text-primary-600 hover:underline"
+                      className="font-semibold text-indigo-600 hover:underline"
                     >
                       {job.companyName}
                     </a>{" "}
@@ -171,24 +184,22 @@ export const AdminJobsPage: React.FC = () => {
 
                 <div className="shrink-0">
                   {job.hidden ? (
-                    <Button
-                      size="sm"
-                      variant="outline"
+                    <button
+                      type="button"
                       disabled={unhideMutation.isPending}
                       onClick={() => unhideMutation.mutate(job.id)}
-                      className="h-8 cursor-pointer rounded-xl border-emerald-200 px-3 text-xs font-bold text-emerald-700 hover:bg-emerald-50"
+                      className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-100 disabled:opacity-50"
                     >
-                      <Eye className="h-3.5 w-3.5" /> Unhide
-                    </Button>
+                      <Eye className="h-3.5 w-3.5" /> Unhide Job
+                    </button>
                   ) : (
-                    <Button
-                      size="sm"
-                      variant="outline"
+                    <button
+                      type="button"
                       onClick={() => setHideTarget(job)}
-                      className="h-8 cursor-pointer rounded-xl border-rose-200 px-3 text-xs font-bold text-rose-600 hover:bg-rose-50"
+                      className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100"
                     >
                       <EyeOff className="h-3.5 w-3.5" /> Hide Job
-                    </Button>
+                    </button>
                   )}
                 </div>
               </div>
