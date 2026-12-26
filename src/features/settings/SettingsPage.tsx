@@ -33,14 +33,14 @@ export const SettingsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabKey>("security");
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
 
-  const isEmployer = user?.role === "RECRUITER" || user?.role === "ADMIN";
+  const isRecruiter = user?.role === "RECRUITER";
   const tabs =
     user?.role === "CANDIDATE"
       ? [
           ...BASE_TABS,
           { key: "ai" as TabKey, label: "AI & Privacy", icon: Sparkles },
         ]
-      : isEmployer
+      : isRecruiter
         ? [
             ...BASE_TABS,
             {
@@ -55,7 +55,11 @@ export const SettingsPage: React.FC = () => {
     <PageContainer>
       <PageHeader
         title="Account Settings"
-        description="Manage your login credentials, notification alerts, workspace plan, and security preferences."
+        description={
+          isRecruiter
+            ? "Manage your login credentials, notification alerts, workspace plan, and security preferences."
+            : "Manage your login credentials, notification alerts, and account security preferences."
+        }
       />
 
       <UserAvatarUploader />
@@ -93,7 +97,7 @@ export const SettingsPage: React.FC = () => {
             user={user}
             onOpenLogoutModal={() => setIsLogoutModalOpen(true)}
           />
-          {isEmployer && <TenantSecurityCard />}
+          {isRecruiter && <TenantSecurityCard />}
         </div>
       )}
 
@@ -111,7 +115,7 @@ export const SettingsPage: React.FC = () => {
         <AiUsagePrivacyTab />
       )}
 
-      {activeTab === "billing" && isEmployer && <BillingSubscriptionTab />}
+      {activeTab === "billing" && isRecruiter && <BillingSubscriptionTab />}
 
       <ConfirmationModal
         isOpen={isLogoutModalOpen}
