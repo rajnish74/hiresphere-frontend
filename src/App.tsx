@@ -314,6 +314,11 @@ const AdminBillingPage = lazy(
   () => import("./features/admin/pages/AdminBillingPage"),
 );
 
+// Admin Error Monitor
+const AdminErrorMonitorPage = lazy(
+  () => import("./features/admin/pages/AdminErrorMonitorPage"),
+);
+
 // Misc
 const NotFoundPage = page(() => import("./pages/NotFoundPage"), "NotFoundPage");
 
@@ -616,6 +621,12 @@ export default function App() {
 
                 {/* Admin Billing */}
                 <Route path="/admin/billing" element={<AdminBillingPage />} />
+
+                {/* Admin Error Monitor */}
+                <Route
+                  path="/admin/errors"
+                  element={<AdminErrorMonitorPage />}
+                />
 
                 <Route path="/admin/settings" element={<SettingsPage />} />
               </Route>
