@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import { getTimeGreeting } from "@/lib/greeting";
 import { recruiterService } from "@/services/recruiterService";
 import { CompanyVerificationBanner } from "../components/dashboard/CompanyVerificationBanner";
 import { RecruiterActionQueue } from "../components/dashboard/RecruiterActionQueue";
@@ -164,7 +165,7 @@ export const RecruiterDashboardPage: React.FC = () => {
     scrollToStream();
   };
 
-  const recruiterFirstName = user?.fullName?.split(" ")[0] || "Hiring Lead";
+  const { greeting, dateLabel } = getTimeGreeting(user?.fullName, "Hiring Lead");
 
   if (isLoading && jobs.length === 0) {
     return (
@@ -183,11 +184,11 @@ export const RecruiterDashboardPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-            Welcome back, {recruiterFirstName}! 👋
+            {greeting}
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
             {company?.name
-              ? `Hiring Operations & Talent Triage for ${company.name}.`
+              ? `${dateLabel} · Hiring Operations & Talent Triage for ${company.name}.`
               : "Here's your hiring pipeline overview and candidate activity."}
           </p>
         </div>

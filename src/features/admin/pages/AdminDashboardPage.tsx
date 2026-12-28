@@ -1,4 +1,6 @@
 import React from "react";
+import { useAuth } from "@/context/AuthContext";
+import { getTimeGreeting } from "@/lib/greeting";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -24,6 +26,8 @@ import { AdminSpamGuardCard } from "../components/AdminSpamGuardCard";
 
 export const AdminDashboardPage: React.FC = () => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { greeting, dateLabel } = getTimeGreeting(user?.fullName, "Admin");
 
   const statsQuery = useQuery({
     queryKey: queryKeys.admin.stats,
@@ -109,10 +113,10 @@ export const AdminDashboardPage: React.FC = () => {
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-black tracking-tight text-slate-900">
-            Platform Operations Overview
+            {greeting}
           </h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            Real-time trust, moderation queues, user growth, and AI system
+            {dateLabel} · Platform Operations Overview — real-time trust, moderation queues, and AI
             health.
           </p>
         </div>
