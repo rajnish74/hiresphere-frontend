@@ -15,17 +15,24 @@ import {
 import { getErrorMessage } from "@/lib/errors";
 import { AgentDraftCard } from "./AgentDraftCard";
 
+const GOAL_PRESETS = [
+  "Shortlist top 3 candidates & draft interview invites",
+  "Evaluate strongest backend, Python & SQL depth",
+  "Identify key skill gaps before technical screening",
+];
+
 export const HiringAgentWorkflowCard: React.FC = () => {
-  const [goal, setGoal] = useState(
-    "Shortlist our top candidates, highlight strengths and skill gaps, and draft personalized interview invites.",
-  );
+  const [goal, setGoal] = useState("");
   const [runData, setRunData] = useState<HiringAgentResponse | null>(null);
   const [sentIds, setSentIds] = useState<Set<number>>(new Set());
   const [discardedIds, setDiscardedIds] = useState<Set<number>>(new Set());
 
   const runMutation = useMutation({
-    mutationFn: () =>
-      hiringAgentService.runWorkflow({ goal, maxCandidates: 3 }),
+    mutationFn: (overrideGoal?: string) =>
+      hiringAgentService.runWorkflow({
+        goal: (overrideGoal ?? goal).trim() || undefined,
+        maxCandidates: 3,
+      }),
     onSuccess: (res) => {
       setRunData(res);
       setSentIds(new Set());
@@ -88,7 +95,7 @@ export const HiringAgentWorkflowCard: React.FC = () => {
         <button
           type="button"
           disabled={runMutation.isPending}
-          onClick={() => runMutation.mutate()}
+          onClick={() => runMutation.mutate(undefined)}
           className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl bg-violet-600 px-4 text-xs font-bold text-white shadow-xs hover:bg-violet-700 disabled:opacity-60"
         >
           {runMutation.isPending ? (
@@ -105,13 +112,29 @@ export const HiringAgentWorkflowCard: React.FC = () => {
       <input
         value={goal}
         onChange={(e) => setGoal(e.target.value)}
-        placeholder="Describe your hiring goal for this agent run..."
+        placeholder="Describe your hiring goal (or leave blank for default top-3 shortlist + interview invites)..."
         className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs text-slate-800 outline-none focus:border-violet-400"
       />
 
+      <div className="flex flex-wrap items-center gap-2">
+        {GOAL_PRESETS.map((preset) => (
+          <button
+            key={preset}
+            type="button"
+            disabled={runMutation.isPending}
+            onClick={() => {
+              setGoal(preset);
+              runMutation.mutate(preset);
+            }}
+            className="cursor-pointer rounded-full border border-violet-200 bg-white px-3 py-1 text-[11px] font-semibold text-violet-700 transition-colors hover:bg-violet-50 disabled:opacity-50"
+          >
+            {preset}
+          </button>
+        ))}
+      </div>
+
       {runData && (
         <div className="space-y-4 pt-1">
-          {/* 3-Step Execution Trace */}
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
             {runData.trace.map((st) => (
               <div
@@ -137,7 +160,6 @@ export const HiringAgentWorkflowCard: React.FC = () => {
             ))}
           </div>
 
-          {/* Proposed Outreach Drafts */}
           {visibleDrafts.length === 0 ? (
             <p className="py-4 text-center text-xs text-slate-500">
               All proposed drafts have been reviewed or discarded.
