@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  LifeBuoy,
   Settings,
   User,
   X,
@@ -54,6 +55,7 @@ const CANDIDATE_MENU: MenuItem[] = [
   { to: "/referrals", label: "Referrals", icon: Gift },
   { label: "Onboarding", to: "/onboarding", icon: ClipboardCheck },
 
+  { to: "/support", label: "Help & Support", icon: LifeBuoy },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 
@@ -66,6 +68,7 @@ const RECRUITER_MENU: MenuItem[] = [
   },
   { to: "/recruiter/jobs", label: "Manage jobs", icon: Briefcase },
   { to: "/recruiter/company", label: "Company profile", icon: Building2 },
+  { to: "/recruiter/support", label: "Help & Support", icon: LifeBuoy },
   { to: "/recruiter/settings", label: "Settings", icon: Settings },
 ];
 
