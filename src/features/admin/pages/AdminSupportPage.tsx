@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LifeBuoy, RefreshCw, Send } from "lucide-react";
 import { toast } from "sonner";
+import { CustomDropdown } from "@/components/ui/CustomDropdown";
 import {
   supportService,
   type SupportTicketDto,
@@ -15,6 +16,12 @@ import {
 } from "@/features/support/components/TicketBadges";
 
 const STATUS_TABS = ["ALL", "OPEN", "IN_PROGRESS", "RESOLVED"];
+
+const REPLY_STATUS_OPTIONS = [
+  { value: "IN_PROGRESS", label: "In Progress" },
+  { value: "RESOLVED", label: "Resolved" },
+  { value: "CLOSED", label: "Closed" },
+];
 
 export const AdminSupportPage: React.FC = () => {
   const qc = useQueryClient();
@@ -169,20 +176,19 @@ export const AdminSupportPage: React.FC = () => {
                       className="flex-1 rounded-xl border border-slate-200 bg-white p-2.5 text-xs text-slate-800 outline-none focus:border-indigo-400"
                     />
                     <div className="flex items-center gap-2">
-                      <select
+                      <CustomDropdown
                         value={draft.status}
-                        onChange={(e) =>
+                        onChange={(v) =>
                           setDrafts((d) => ({
                             ...d,
-                            [t.id]: { ...draft, status: e.target.value },
+                            [t.id]: { ...draft, status: v },
                           }))
                         }
-                        className="h-9 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700"
-                      >
-                        <option value="IN_PROGRESS">In Progress</option>
-                        <option value="RESOLVED">Resolved</option>
-                        <option value="CLOSED">Closed</option>
-                      </select>
+                        options={REPLY_STATUS_OPTIONS}
+                        className="w-36"
+                        buttonClassName="h-9"
+                        align="right"
+                      />
                       <button
                         type="button"
                         disabled={
