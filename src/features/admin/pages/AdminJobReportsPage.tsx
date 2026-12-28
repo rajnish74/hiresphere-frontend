@@ -242,7 +242,7 @@ export const AdminJobReportsPage: React.FC = () => {
             ? "Also hide this job from public search & notify employer"
             : undefined
         }
-        defaultChecked={modalAction?.type === "RESOLVE"}
+        defaultChecked={false}
         isSubmitting={action.isPending}
         onCancel={() => setModalAction(null)}
         onConfirm={(reason, hideJob) => {
