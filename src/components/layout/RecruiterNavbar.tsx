@@ -32,6 +32,7 @@ function getSectionTitle(pathname: string): string {
   if (pathname.startsWith("/recruiter/analytics")) return "Analytics";
   if (pathname.startsWith("/recruiter/company")) return "Company Profile";
   if (pathname.startsWith("/recruiter/outreach")) return "Outreach Sequences";
+  if (pathname.startsWith("/recruiter/support")) return "Help & Support";
   if (pathname.startsWith("/recruiter/settings")) return "Account Settings";
   return "Overview";
 }

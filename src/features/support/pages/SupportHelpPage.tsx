@@ -2,15 +2,16 @@ import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LifeBuoy, MessageSquareText, Send } from "lucide-react";
 import { toast } from "sonner";
+import { CustomDropdown } from "@/components/ui/CustomDropdown";
 import { supportService } from "@/services/supportService";
 import { getErrorMessage } from "@/lib/errors";
-import { humanizeEnum, timeAgo } from "@/lib/format";
+import { timeAgo } from "@/lib/format";
 import {
   TicketPriorityBadge,
   TicketStatusBadge,
 } from "../components/TicketBadges";
 
-const CATEGORIES = [
+const CATEGORY_OPTIONS = [
   { value: "HIDDEN_JOB_APPEAL", label: "Hidden Job Appeal" },
   { value: "ACCOUNT_VERIFICATION", label: "Account & Verification" },
   { value: "BILLING_INVOICE", label: "Billing & Invoices" },
@@ -18,7 +19,12 @@ const CATEGORIES = [
   { value: "OTHER", label: "General Question" },
 ];
 
-const PRIORITIES = ["LOW", "NORMAL", "HIGH", "URGENT"];
+const PRIORITY_OPTIONS = [
+  { value: "LOW", label: "Low" },
+  { value: "NORMAL", label: "Normal" },
+  { value: "HIGH", label: "High" },
+  { value: "URGENT", label: "Urgent" },
+];
 
 export const SupportHelpPage: React.FC = () => {
   const qc = useQueryClient();
@@ -67,7 +73,7 @@ export const SupportHelpPage: React.FC = () => {
         </div>
       </div>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-4">
+      <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
         <h2 className="text-sm font-extrabold text-slate-900">
           Raise a New Support Ticket
         </h2>
@@ -76,33 +82,25 @@ export const SupportHelpPage: React.FC = () => {
             <label className="mb-1 block text-[11px] font-bold text-slate-600">
               Category
             </label>
-            <select
+            <CustomDropdown
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 outline-none focus:border-indigo-400"
-            >
-              {CATEGORIES.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
+              onChange={setCategory}
+              options={CATEGORY_OPTIONS}
+              className="w-full"
+              buttonClassName="h-10"
+            />
           </div>
           <div>
             <label className="mb-1 block text-[11px] font-bold text-slate-600">
               Priority
             </label>
-            <select
+            <CustomDropdown
               value={priority}
-              onChange={(e) => setPriority(e.target.value)}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 outline-none focus:border-indigo-400"
-            >
-              {PRIORITIES.map((p) => (
-                <option key={p} value={p}>
-                  {humanizeEnum(p)}
-                </option>
-              ))}
-            </select>
+              onChange={setPriority}
+              options={PRIORITY_OPTIONS}
+              className="w-full"
+              buttonClassName="h-10"
+            />
           </div>
         </div>
         <div>
@@ -139,7 +137,7 @@ export const SupportHelpPage: React.FC = () => {
         </button>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3">
+      <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
         <div className="flex items-center gap-2">
           <MessageSquareText className="h-4 w-4 text-indigo-600" />
           <h2 className="text-sm font-extrabold text-slate-900">
