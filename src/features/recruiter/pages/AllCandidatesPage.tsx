@@ -1,5 +1,4 @@
-import { HiringAgentWorkflowCard } from "../components/agent/HiringAgentWorkflowCard";
-import { RecruiterRagCopilotCard } from "../components/RecruiterRagCopilotCard";
+import { RecruiterAiStudioTabs } from "../components/agent/RecruiterAiStudioTabs";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { CheckCircle2, Loader2, Mail, RefreshCw, XCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -223,8 +222,7 @@ export const AllCandidatesPage: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-20">
-      <RecruiterRagCopilotCard />
-      <HiringAgentWorkflowCard />
+      <RecruiterAiStudioTabs />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
