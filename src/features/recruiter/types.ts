@@ -53,6 +53,8 @@ export interface JobRequest {
 }
 
 export interface JobSummaryResponse {
+  hidden?: boolean;
+  moderationReason?: string | null;
   id: number;
   title: string;
   location?: string;

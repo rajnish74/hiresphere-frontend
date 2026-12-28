@@ -222,7 +222,23 @@ export const RecruiterJobsTable: React.FC<RecruiterJobsTableProps> = ({
                     </span>
                   </td>
 
-                  <td className="py-4 px-6">{getStatusBadge(job.status)}</td>
+                  <td className="py-4 px-6">
+                    <div className="flex flex-col items-start gap-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {getStatusBadge(job.status)}
+                        {job.hidden && (
+                          <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700">
+                            Hidden by Admin
+                          </span>
+                        )}
+                      </div>
+                      {job.hidden && job.moderationReason && (
+                        <p className="max-w-[220px] rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-800">
+                          Reason: {job.moderationReason}
+                        </p>
+                      )}
+                    </div>
+                  </td>
 
                   <td className="py-4 px-6">
                     <Button

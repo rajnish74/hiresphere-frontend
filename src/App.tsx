@@ -1,3 +1,5 @@
+import { SupportHelpPage } from "@/features/support/pages/SupportHelpPage";
+import { AdminSupportPage } from "@/features/admin/pages/AdminSupportPage";
 import { lazy, Suspense, type ComponentType } from "react";
 
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
@@ -451,7 +453,8 @@ export default function App() {
 
                 <Route path="/saved-jobs" element={<SavedJobsPage />} />
                 <Route path="/profile" element={<CandidateProfilePage />} />
-                <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/support" element={<SupportHelpPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
 
                 <Route path="/resume-builder" element={<ResumeBuilderPage />} />
 
@@ -563,7 +566,8 @@ export default function App() {
                   element={<AcceptTeamInvitePage />}
                 />
 
-                <Route path="/recruiter/settings" element={<SettingsPage />} />
+                <Route path="/recruiter/support" element={<SupportHelpPage />} />
+            <Route path="/recruiter/settings" element={<SettingsPage />} />
               </Route>
             </Route>
 
@@ -624,7 +628,8 @@ export default function App() {
 
                 {/* Admin Error Monitor */}
                 <Route
-                  path="/admin/errors"
+                  path="/admin/support" element={<AdminSupportPage />} />
+            <Route path="/admin/errors"
                   element={<AdminErrorMonitorPage />}
                 />
 

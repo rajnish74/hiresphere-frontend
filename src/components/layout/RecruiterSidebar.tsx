@@ -10,6 +10,7 @@ import {
   Calendar,
   BarChart3,
   Building2,
+  LifeBuoy,
   Settings,
   X,
   LogOut,
@@ -96,6 +97,11 @@ const recruiterMenuItems = [
     interviewerAllowed: false,
   },
   { label: "Outreach", path: "/recruiter/outreach", icon: Send },
+  {
+    label: "Support",
+    icon: LifeBuoy,
+    path: "/recruiter/support",
+  },
   {
     label: "Settings",
     icon: Settings,
