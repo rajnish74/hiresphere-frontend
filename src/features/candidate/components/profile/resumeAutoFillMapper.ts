@@ -190,7 +190,7 @@ export async function applyParsedProfile(
 
   if (selected.projects) {
     for (const proj of parsed.projects) {
-      const title = clamp(proj.title, 120);
+      const title = clamp(proj.title || (proj as { name?: string }).name, 120);
       if (!title) continue;
 
       const key = norm(title);
